@@ -713,7 +713,7 @@ function teachWheel(scene,art,cue,focus){
  const colors=['Red','Red-orange','Orange','Yellow-orange','Yellow','Yellow-green','Green','Blue-green','Blue','Blue-violet','Violet','Red-violet'];
  const wedges=[];
  const story={kind:[0,'Kindness'],diligent:[9,'Diligence'],compassion:[0,'Compassion']}[cue];
- const vice=['vice-floor','vice-extreme','vice-opposites'].includes(cue);
+ const vice=['vice-extreme','vice-opposites'].includes(cue);
  positions.forEach(([word,other,color,ink],i)=>{
    const group=shape('g',{},scene);wedges.push(group);
    shape('path',{d:sector(i),fill:color},group);
@@ -865,6 +865,34 @@ function teachWheel(scene,art,cue,focus){
  });
 }
 
+function raiseViceWheel(scene){
+ const lower=shape('g',{},scene);
+ positions.forEach((_,i)=>shape('path',{d:sector(i),fill:i%2?'#c7c5be':'#d7d5ce',stroke:'#fbf8f1','stroke-width':1},lower));
+ const outer=shape('g',{'pointer-events':'none'},lower);
+ for(const child of $('viceRing').children)outer.append(child.cloneNode(true));
+ const upper=shape('g',{},scene);
+ positions.forEach((row,i)=>{
+   shape('path',{d:sector(i),fill:row[2],stroke:'#fbf8f1','stroke-width':1},upper);
+   const [x,y]=point(171,i*30);
+   const label=tourLabel(upper,x,y,virtueNames[i],14);
+   label.setAttribute('fill',row[3]);
+ });
+ shape('circle',{cx:220,cy:220,r:58,fill:'#fffdf9'},upper);
+ const topLabel=tourLabel(scene,220,106,'Virtues',18);
+ const bottomLabel=tourLabel(scene,220,346,'Vices',18);
+ const project=(y,xScale,yScale)=>'translate(220 '+y+') scale('+xScale+' '+yScale+') translate(-220 -220)';
+ playWhileReading(2500,ms=>{
+   const progress=Math.min(1,Math.max(0,(ms-300)/1850));
+   const t=progress*progress*(3-2*progress);
+   // Begin with the same floor positions as the end of Obedience and wisdom.
+   lower.setAttribute('transform',project(340-120*t,.87+.13*t,.20+.80*t));
+   upper.setAttribute('transform',project(100+120*t,.87-.17*t,.20+.50*t));
+   outer.setAttribute('opacity',Math.max(0,(t-.6)/.4));
+   topLabel.setAttribute('opacity',1-t);
+   bottomLabel.setAttribute('opacity',1-t);
+   upper.querySelectorAll('text').forEach(label=>label.setAttribute('opacity',t));
+ });
+}
 function tourView(){
  const [title,caption,art,focus,cue]=slides[slide],scene=$('schemaScene');
  scene.replaceChildren();
@@ -883,7 +911,8 @@ function tourView(){
      const scale=1.22-.22*ms/1800;
      overview.setAttribute('transform','translate(220 220) scale('+scale+') translate(-220 -220)');
    });
- }else teachWheel(scene,art,cue,focus);
+ }else if(cue==='vice-floor')raiseViceWheel(scene);
+ else teachWheel(scene,art,cue,focus);
  action('Back',()=>{if(slide===0)setMode('full');else{slide--;render()}});
  const last=slide===slides.length-1;
  action(last?'Continue to Shame Schema':'Next',()=>{
