@@ -1661,7 +1661,7 @@ function layerExplorer(i){
  }
  if(visibleLayers.has('hub'))drawLayerItem(scene,'hub',null,0,0,'#fffdf6');
  wheelLayerControl('Vice wheel',()=>toggleExpandedLayer('vice'),expanded);
- wheelLayerControl('Guide',()=>toggleWheelGuide(i),guideMode);
+ wheelLayerControl('Written connections',()=>toggleWheelGuide(i),guideMode);
  if(expanded)wheelLayerControl('Shame Schema',()=>toggleExpandedLayer('schema'),schemaVisible);
  if(!visibleLayers.has('hub'))wheelLayerControl('Hub',showHubChoices,false);
  if(expanded){
@@ -1829,19 +1829,20 @@ function explorationView(i){
  if(explorePanel==='guides')guideMenu(i);
  action(explorePanel==='compare'?'Close comparison':'Compare',()=>openExplorePanel(explorePanel==='compare'?'':'compare'));
  wheelLayerControl('Vice wheel',()=>expandWheel(i),false);
- wheelLayerControl('Guide',()=>toggleWheelGuide(i),guideMode);
+ wheelLayerControl('Written connections',()=>toggleWheelGuide(i),guideMode);
  nearbyLock($('explorationControls'),i,142,locked,()=>toggleVirtueLock(i));
- action(explorePanel==='guides'?'Close guides':'Guides',()=>openExplorePanel(explorePanel==='guides'?'':'guides'));
+ action(explorePanel==='guides'?'Close guides':'Browse guides',()=>openExplorePanel(explorePanel==='guides'?'':'guides'));
  action(locked?'Unlock '+name:'Lock '+name,()=>toggleVirtueLock(i));
  action('Clear selection',()=>{angle=null;lockedVirtue=null;recentSliceTap=null;explorationLens=null;explorePanel='';render()});
 }
 function exploreLanding(){
+ action('Start guided tour',()=>{slide=0;setMode('tour')},null,'wheel');
  $('heading').textContent='Explore the wheel';
  $('caption').textContent='Tap a virtue to explore. Double-tap to lock it in place.';
  wheelLayerControl('Vice wheel',()=>expandWheel(0),false);
- wheelLayerControl('Guide',()=>toggleWheelGuide(0),guideMode);
+ wheelLayerControl('Written connections',()=>toggleWheelGuide(0),guideMode);
  if(explorePanel==='guides')guideMenu(null);
- action(explorePanel==='guides'?'Close guides':'Guides',()=>openExplorePanel(explorePanel==='guides'?'':'guides'));
+ action(explorePanel==='guides'?'Close guides':'Browse guides',()=>openExplorePanel(explorePanel==='guides'?'':'guides'));
 }
 
 function render(){
@@ -1945,6 +1946,9 @@ $('wheel').onpointercancel=()=>start=null;
 $('wheel').onpointerup=e=>{if(start!==null){const turns=Math.round((((bearing(e)-start+540)%360)-180)/30);start=null;if(turns)step(turns)}};
 document.onkeydown=e=>{if((mode==='covered'||(mode==='vice'&&ringReady))&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();(mode==='vice'?advancePair:step)(e.key==='ArrowLeft'?-1:1)}};
 const arrivalParams=new URLSearchParams(location.search);
+const requestedView=arrivalParams.get('view');
+if(requestedView==='tour'){mode='tour';slide=0;}
+if(requestedView==='guides')explorePanel='guides';
 const arrival=arrivalParams.get('virtue');
 const relationship=arrivalParams.get('compare');
 if(virtueNames.includes(arrival)){
