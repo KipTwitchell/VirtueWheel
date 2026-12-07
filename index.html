@@ -1087,6 +1087,9 @@ function wheelHelpView(){
  animateWheelHelp(scene,level);
  $('heading').textContent='How to use the '+name;
  $('caption').textContent='Watch the pointer select, lock, and compare.';
+ const prerequisite=document.createElement('p');
+ prerequisite.textContent='Watch each tutorial and choose Finish on its last slide to unlock that level’s clickable wheel: Virtue Wheel, then Vice Wheel, then Shame Schema.';
+ $('extra').append(prerequisite);
  const list=document.createElement('ol');
  for(const instruction of wheelHelp[level-1].instructions){
    const item=document.createElement('li');
