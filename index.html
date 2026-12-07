@@ -1722,12 +1722,24 @@ function layerRingPath(index,inner,outer){
  return 'M'+point(outer,start)+' A'+outer+' '+outer+' 0 0 1 '+point(outer,end)+
    ' L'+point(inner,end)+' A'+inner+' '+inner+' 0 0 0 '+point(inner,start)+' Z';
 }
+function wheelLockBadge(scene,x,y){
+ const badge=shape('g',{transform:'translate('+x+' '+y+')','pointer-events':'none','aria-hidden':'true',class:'wheelLockBadge'},scene);
+ shape('circle',{r:10,fill:'#233c38',stroke:'#ffd484','stroke-width':1.6},badge);
+ shape('path',{d:'M-3 -1v-2a3 3 0 0 1 6 0v2',fill:'none',stroke:'#fffdf7','stroke-width':1.5},badge);
+ shape('rect',{x:-4.5,y:-1,width:9,height:6,rx:1.4,fill:'#fffdf7'},badge);
+}
+function wheelBandOutline(scene,index,inner,outer,ink,className){
+ const d=layerRingPath(index,inner,outer);
+ shape('path',{d,fill:'none',stroke:'#fffdf7','stroke-width':5,'pointer-events':'none','aria-hidden':'true',class:className},scene);
+ shape('path',{d,fill:'none',stroke:ink,'stroke-width':2.5,'pointer-events':'none','aria-hidden':'true'},scene);
+}
 function drawLayerItem(parent,layer,index,inner,outer,fill){
  const item={layer,index};
  const selected=sameLayerItem(layerSelection,item),locked=sameLayerItem(layerAnchor,item);
  const title=layerTitle(item);
  const disabled=Boolean(guideDimmed(item));
- const group=shape('g',{role:'button',tabindex:disabled?-1:0,opacity:disabled?.28:1,'aria-disabled':String(disabled),class:'exploreChoice','aria-label':layerNames[layer]+': '+title+(locked?', locked':''),'aria-pressed':String(Boolean(selected))},parent);
+ const opacity=disabled?.28:beliefFocus!==null&&index!==beliefFocus&&!selected&&!locked?.66:1;
+ const group=shape('g',{role:'button',tabindex:disabled?-1:0,opacity,'aria-disabled':String(disabled),class:'exploreChoice','aria-label':layerNames[layer]+': '+title+(locked?', locked':''),'aria-pressed':String(Boolean(selected))},parent);
  if(layer==='hub')shape('circle',{cx:220,cy:220,r:43,fill,stroke:locked?'#29664d':'#677a70','stroke-width':locked?4:1},group);
  else shape('path',{d:layerRingPath(index,inner,outer),fill,stroke:locked?'#f1b448':selected?'#172c25':layer==='vice'?'#718078':'#fbf8f1','stroke-width':locked?4:selected?3:1},group);
  const [x,y]=layer==='hub'?[220,220]:point((inner+outer)/2,index*30);
@@ -1870,7 +1882,18 @@ function layerExplorer(i){
    });
    shape('circle',{cx:220,cy:220,r:outer,fill:'none',stroke:layer==='vice'?'#233c38':'#fbf8f1','stroke-width':1.4,'pointer-events':'none'},scene);
  }
+ if(beliefFocus!==null&&schemaVisible){
+   wheelBandOutline(scene,beliefFocus,56,208,'#315748','schemaFocusBand');
+ }
  if(visibleLayers.has('hub'))drawLayerItem(scene,'hub',null,0,0,'#fffdf6');
+ if(layerAnchor&&visibleLayers.has(layerAnchor.layer)){
+   const {layer,index}=layerAnchor;
+   const range=rings[layer];
+   if(range){
+     wheelBandOutline(scene,index,range[0]+3,range[1]-3,'#b87420','lockedWheelOutline');
+     wheelLockBadge(scene,...point((range[0]+range[1])/2,index*30+10));
+   }else if(layer==='hub')wheelLockBadge(scene,246,246);
+ }
  if(beliefFocus===null&&(layerSelection||layerAnchor)){
   wheelLayerControl('Written connections',()=>toggleWheelGuide(i),guideMode);
   if(!visibleLayers.has('hub'))wheelLayerControl('Hub',showHubChoices,false);
@@ -2043,7 +2066,11 @@ function explorationView(i){
  if(explorePanel==='guides')guideMenu(i);
  action(explorePanel==='compare'?'Close comparison':'Compare',()=>openExplorePanel(explorePanel==='compare'?'':'compare'));
  wheelLayerControl('Written connections',()=>toggleWheelGuide(i),guideMode);
- nearbyLock($('explorationControls'),i,142,locked,()=>toggleVirtueLock(i));
+ if(locked){
+   const scene=$('explorationControls');
+   wheelBandOutline(scene,i,59,206,'#b87420','lockedWheelOutline');
+   wheelLockBadge(scene,...point(185,i*30+9));
+ }else nearbyLock($('explorationControls'),i,142,false,()=>toggleVirtueLock(i));
  action(explorePanel==='guides'?'Close guides':'Browse guides',()=>openExplorePanel(explorePanel==='guides'?'':'guides'));
  action(locked?'Unlock '+name:'Lock '+name,()=>toggleVirtueLock(i));
  action('Clear selection',()=>{angle=null;lockedVirtue=null;recentSliceTap=null;explorationLens=null;explorePanel='';render()});
