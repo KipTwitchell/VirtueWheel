@@ -928,7 +928,14 @@ function showClickableLevel(level){
  visibleLayers.delete('schema');
  if(level>=2)visibleLayers.add('vice');
  if(level>=3)visibleLayers.add('schema');
- if(level>=2)angle=angle??0;
+ if(level===1){
+   angle=null;
+   lockedVirtue=null;
+   explorationLens=null;
+   recentSliceTap=null;
+   layerAnchor=null;
+   layerSelection=null;
+ }else angle=angle??0;
  if(layerSelection&&!visibleLayers.has(layerSelection.layer))layerSelection=null;
  setMode('full');
 }
@@ -984,13 +991,14 @@ function finishTutorial(level){
  if(level>completedLevel+1)return;
  const steps=tutorialSteps(level),visited=visitedSteps[level-1];
  const missing=steps.findIndex((_,index)=>!visited.has(index+1));
- if(missing>=0){
+ if(level!==1&&missing>=0){
    steps[missing][1]();
    return;
  }
  completedLevel=Math.max(completedLevel,level);
  saveTutorialProgress();
  guidedBeliefs=false;
+ if(level===1&&arrivalParams.has('view'))history.replaceState(null,'','./');
  showClickableLevel(level);
 }
 function levelControls(){
