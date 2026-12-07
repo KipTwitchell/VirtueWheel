@@ -91,9 +91,10 @@
 #tutorialLevels li{padding-inline-start:.25rem;margin:5px 0}
 #tutorialLevels button{margin:0 6px 3px 0}
 #tutorialLevels button:disabled{opacity:.55;cursor:default}
-#ringToggles{position:absolute;inset:auto 0 0;z-index:1;display:flex;justify-content:space-between;gap:6px;pointer-events:none}
+#ringToggles{position:absolute;inset:0;z-index:1;display:flex;justify-content:space-between;gap:6px;pointer-events:none}
 #ringToggles:empty{display:none}
-#ringToggles button{pointer-events:auto;min-height:44px;padding:6px 10px;border:1px solid #315748;border-radius:999px;background:#e3ebe2;color:#233c38;font-size:.82rem;font-weight:700;box-shadow:0 1px 4px #233c3826}
+#ringToggles button{position:absolute;left:0;bottom:0;pointer-events:auto;min-height:44px;padding:6px 10px;border:1px solid #315748;border-radius:999px;background:#e3ebe2;color:#233c38;font-size:.82rem;font-weight:700;box-shadow:0 1px 4px #233c3826}
+#ringToggles .schemaToggle{left:auto;right:0;top:8px;bottom:auto}
 #ringToggles button[aria-expanded=true]{background:#24453b;color:#fffdf7}
 #ringToggles button:focus-visible{outline:2px solid #24453b;outline-offset:2px}
 </style>
@@ -1002,18 +1003,12 @@ function showTutorialSteps(number){
 }
 function finishTutorial(level){
  if(level>completedLevel+1)return;
- const steps=tutorialSteps(level),visited=visitedSteps[level-1];
- const missing=steps.findIndex((_,index)=>!visited.has(index+1));
- if(level!==1&&missing>=0){
-   steps[missing][1]();
-   return;
- }
  completedLevel=Math.max(completedLevel,level);
  saveTutorialProgress();
  guidedBeliefs=false;
  if(level===1&&arrivalParams.has('view'))history.replaceState(null,'','./');
  showClickableLevel(level);
- if(level===1)window.scrollTo(0,0);
+ window.scrollTo(0,0);
 }
 function levelControls(){
  const heading=document.createElement('h2');
@@ -1029,7 +1024,10 @@ function levelControls(){
    if(start.disabled)start.textContent+=' 🔒';
    start.onclick=()=>startTutorial(level);
    item.append(start);
-   if(level<=completedLevel)start.setAttribute('aria-label','Replay '+name+' tutorial');
+   if(level<=completedLevel){
+     start.textContent+=' ✓';
+     start.setAttribute('aria-label',name+' tutorial complete. Replay tutorial');
+   }
    list.append(item);
  }
  $('tutorialLevels').replaceChildren(heading,list);
@@ -1770,7 +1768,8 @@ function unlockedLayerControls(index){
    else expandWheel(index);
  },viceVisible,$('ringToggles'));
  if(completedLevel>=3&&viceVisible){
-   wheelLayerControl('Shame Schema',()=>toggleExpandedLayer('schema'),visibleLayers.has('schema'),$('ringToggles'));
+   const schema=wheelLayerControl('Shame Schema',()=>toggleExpandedLayer('schema'),visibleLayers.has('schema'),$('ringToggles'));
+   schema.classList.add('schemaToggle');
  }
 }
 function toggleExpandedLayer(layer){
