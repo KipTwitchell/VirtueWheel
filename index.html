@@ -1261,7 +1261,7 @@ function beliefReadingView(){
    const advance=()=>showBeliefReading(beliefReading,i+1);
    if(atoning&&i>=0)advanceWithBeliefTurn(advance);else advance();
  });
- else if(atoning)action('Finish tutorial',()=>finishTutorial(3));
+ else if(atoning)action('Finish and unlock Shame Schema',()=>finishTutorial(3));
  if(!atoning&&(overview||i===beliefs.length-1))action(overview?'Skip beliefs':'Continue to the full diagram',openFullSchema);
  action(completedLevel<3?'Return to wheel':'Exit to the Agency Ring',()=>{mode='schema';chooseBelief(null)});
 }
@@ -1767,8 +1767,11 @@ function unlockedLayerControls(index){
    if(explorePanel==='layers')toggleExpandedLayer('vice');
    else expandWheel(index);
  },viceVisible,$('ringToggles'));
- if(completedLevel>=3&&viceVisible){
-   const schema=wheelLayerControl('Shame Schema',()=>toggleExpandedLayer('schema'),visibleLayers.has('schema'),$('ringToggles'));
+ if(viceVisible){
+   const row=$('ringToggles');
+   const schema=completedLevel>=3
+     ? wheelLayerControl('Shame Schema',()=>toggleExpandedLayer('schema'),visibleLayers.has('schema'),row)
+     : explorationButton(row,'Shame Schema tutorial',()=>startTutorial(3));
    schema.classList.add('schemaToggle');
  }
 }
