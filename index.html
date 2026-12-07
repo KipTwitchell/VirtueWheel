@@ -97,6 +97,7 @@
 #ringToggles .schemaToggle{left:auto;right:0;top:8px;bottom:auto}
 #ringToggles button[aria-expanded=true]{background:#24453b;color:#fffdf7}
 #ringToggles button:focus-visible{outline:2px solid #24453b;outline-offset:2px}
+#ringToggles .wheelHelpToggle{top:8px;bottom:auto}
 </style>
 <main><header><h1>The Virtue Wheel</h1></header>
 <div id="wheelStage"><svg id="wheel" tabindex="-1" viewBox="0 0 440 440" role="group" aria-label="Twelve virtues on a fixed color wheel with a rotating cover"><defs><mask id="coverMask"><circle cx="220" cy="220" r="211" fill="white"/><path id="notch" fill="black"/><ellipse id="opening" cx="220" cy="377" rx="43" ry="34" fill="white"/></mask></defs><defs><clipPath id="rim"><path id="outline"/></clipPath></defs><g id="projection" aria-hidden="true">
@@ -987,10 +988,127 @@ function schemaTutorialSteps(){
  names.forEach((name,index)=>steps.push([name+' · atoning belief',go('atoning',index)]));
  return steps;
 }
+const wheelHelp = [
+ {focus:3, target:9, first:'Patience', second:'Diligence', instructions:[
+   'Tap a virtue to read about it below the wheel.',
+   'Double-tap the virtue or tap its padlock to lock it. Tap a second virtue to compare, such as Diligence across from Patience.',
+   'Tap the hub to explore its attributes. The Vice Wheel tutorial unlocks the outer ring.'
+ ]},
+ {focus:3,target:3,first:'Patience',second:'Derelict',instructions:[
+   'Tap + Vice wheel to show the outer ring.',
+   'Lock a virtue, then tap a vice to compare. In this example, Patience stays locked while you look at Derelict in the same slice.',
+   'The Shame Schema tutorial unlocks the middle ring. Keep the vices visible to reveal it.'
+ ]},
+ {focus:3,target:9,first:'Abandoned',second:'Alone',instructions:[
+   'Show the vice ring, then tap + Shame Schema to reveal the beliefs.',
+   'Tap a belief to highlight its own slice, the two beside it, and its opposite. Those are the slices you can explore next.',
+   'Lock the belief to keep it in view while you compare. In this example, Abandoned stays locked while you tap Alone. Use Show all slices to clear the focus.'
+ ]}
+];
+let helpLevel=1;
+function openWheelHelp(level){
+ helpLevel=level;
+ setMode('wheelHelp');
+ window.scrollTo(0,0);
+}
 function tutorialSteps(level){
- if(level===3)return schemaTutorialSteps();
  const start=level===1?0:viceStart,end=level===1?viceStart:slides.length;
- return slides.slice(start,end).map(([title],index)=>[title,()=>{slide=start+index;setMode('tour')}]);
+ const steps=level===3?schemaTutorialSteps():slides.slice(start,end)
+   .map(([title],index)=>[title,()=>{slide=start+index;setMode('tour')}]);
+ steps.push(['How to use the '+tutorialNames[level-1],()=>openWheelHelp(level)]);
+ return steps;
+}
+function animateWheelHelp(scene,level){
+ const {focus,target,first,second}=wheelHelp[level-1];
+ const rings=[{inner:52,outer:level===1?198:level===2?143:119,layer:'virtue'}];
+ if(level===3)rings.push({inner:123,outer:159,layer:'schema'});
+ if(level>=2)rings.push({inner:level===2?150:164,outer:198,layer:'vice'});
+ const firstRing=level===3?rings[1]:rings[0];
+ const secondRing=level===2?rings[1]:firstRing;
+ const locate=(ring,index)=>point((ring.inner+ring.outer)/2,index*30);
+ const [ax,ay]=locate(firstRing,focus),[bx,by]=locate(secondRing,target);
+ const pieces=[];
+ shape('circle',{cx:220,cy:220,r:212,fill:'#fbf8f1'},scene);
+ for(const ring of rings)positions.forEach((position,index)=>{
+   const fill=ring.layer==='virtue'?position[2]:ring.layer==='schema'?'#f6f1e6':'#52645c';
+   const node=shape('path',{d:layerRingPath(index,ring.inner,ring.outer),fill,stroke:'#fffdf7','stroke-width':1},scene);
+   pieces.push({ring,index,node});
+ });
+ const hub=tourLabel(scene,220,225,'Hub',15);
+ hub.setAttribute('font-weight',600);
+ const outline=shape('g',{},scene);
+ if(level===3)wheelBandOutline(outline,focus,52,198,'#315748','schemaFocusBand');
+ const lock=shape('g',{},scene);
+ wheelBandOutline(lock,focus,firstRing.inner+2,firstRing.outer-2,'#b87420','lockedWheelOutline');
+ wheelLockBadge(lock,...point((firstRing.inner+firstRing.outer)/2,focus*30+10));
+ const labels=shape('g',{},scene);
+ function cue(x,y,value){
+   const label=tourLabel(labels,x,y+4,value,15);
+   label.setAttribute('paint-order','stroke');
+   label.setAttribute('stroke','#fffdf7');
+   label.setAttribute('stroke-width',4);
+   return label;
+ }
+ const primary=cue(ax,ay,first),secondary=cue(bx,by,second);
+ const ping=shape('circle',{r:10,fill:'none',stroke:'#fffdf7','stroke-width':3},scene);
+ const pointer=shape('path',{d:'M0 0 L0 21 L6 15 L12 24 L17 21 L11 12 L20 12 Z',fill:'#233c38',stroke:'#fffdf7','stroke-width':2},scene);
+ const status=tourLabel(scene,220,432,'',13);
+ const taps=[{x:ax,y:ay,time:450},{x:ax,y:ay,time:1320},{x:ax,y:ay,time:1520},{x:bx,y:by,time:2560}];
+ playWhileReading(3650,ms=>{
+   const selected=ms>=taps[0].time,locked=ms>=taps[2].time,compared=ms>=taps[3].time;
+   const movement=Math.min(1,Math.max(0,(ms-1820)/650));
+   pointer.setAttribute('transform','translate('+(ax+(bx-ax)*movement+9)+' '+(ay+(by-ay)*movement+7)+')');
+   pointer.setAttribute('opacity',ms<3200?1:0);
+   const tap=taps.filter(event=>ms>=event.time).at(-1);
+   if(tap){
+     const progress=Math.min(1,(ms-tap.time)/300);
+     ping.setAttribute('cx',tap.x);ping.setAttribute('cy',tap.y);
+     ping.setAttribute('r',8+18*progress);ping.setAttribute('opacity',1-progress);
+   }else ping.setAttribute('opacity',0);
+   pieces.forEach(({ring,index,node})=>{
+     const emphasized=index===focus&&(ring===firstRing||level===3)||compared&&ring===secondRing&&index===target;
+     const related=level===3&&[1,6,11].includes((index-focus+12)%12);
+     node.setAttribute('opacity',!selected||emphasized?1:related?.62:.23);
+     node.setAttribute('stroke',compared&&ring===secondRing&&index===target?'#233c38':'#fffdf7');
+     node.setAttribute('stroke-width',compared&&ring===secondRing&&index===target?3:1);
+   });
+   primary.setAttribute('opacity',selected?1:0);
+   secondary.setAttribute('opacity',compared?1:0);
+   outline.setAttribute('opacity',selected?1:0);
+   lock.setAttribute('opacity',locked?1:0);
+   status.textContent=compared?'Tap to compare · '+first+' stays locked':locked?'Double-tap to lock':selected?'Tap to select':'';
+ });
+}
+function wheelHelpView(){
+ const level=helpLevel;
+ const name=tutorialNames[level-1];
+ const scene=$('schemaScene');
+ scene.replaceChildren();
+ animateWheelHelp(scene,level);
+ $('heading').textContent='How to use the '+name;
+ $('caption').textContent='Watch the pointer select, lock, and compare.';
+ const list=document.createElement('ol');
+ for(const instruction of wheelHelp[level-1].instructions){
+   const item=document.createElement('li');
+   item.textContent=instruction;
+   list.append(item);
+ }
+ $('extra').append(list);
+ action('Replay demonstration',render);
+ if(activeTutorial){
+   const steps=tutorialSteps(level);
+   action('Back',steps[steps.length-2][1]);
+   action(level===3?'Finish and unlock Shame Schema':'Finish tutorial',()=>finishTutorial(level));
+   showTutorialSteps(steps.length);
+   tourCount(name+' · Slide '+steps.length+' of '+steps.length);
+ }else{
+   action('Back to the wheel',()=>setMode('full'));
+   action('Replay '+name+' tutorial',()=>startTutorial(level));
+ }
+}
+function openCurrentWheelHelp(){
+ activeTutorial=0;
+ openWheelHelp(visibleLayers.has('schema')?3:visibleLayers.has('vice')?2:1);
 }
 function showTutorialSteps(number){
  if(!activeTutorial)return;
@@ -1078,7 +1196,9 @@ function tourView(){
  const [title,caption,art,focus,cue]=slides[slide],scene=$('schemaScene');
  scene.replaceChildren();
  $('heading').textContent=title;$('caption').textContent=caption;
- tourCount('Wheel overview · '+(slide+1)+' of '+slides.length);
+ const level=activeTutorial||1;
+ const first=level===1?0:viceStart;
+ tourCount(tutorialNames[level-1]+' · Slide '+(slide-first+1)+' of '+tutorialSteps(level).length);
  const hubSubject=art==='hub'?(title==='Holiness, gratitude, and mindfulness'?'Holiness':title):
    title==='Obedience and wisdom'?foundationTopic:null;
  if(hubSubject){
@@ -1095,11 +1215,9 @@ function tourView(){
  }else if(cue==='vice-floor')raiseViceWheel(scene);
  else teachWheel(scene,art,cue,focus);
  action('Back',()=>{if(slide===(activeTutorial===2?viceStart:0))setMode('full');else{slide--;render()}});
- const level=activeTutorial||1;
- const first=level===1?0:viceStart;
  const last=slide===(level===1?viceStart-1:slides.length-1);
  showTutorialSteps(slide-first+1);
- action(last?'Finish tutorial':'Next',()=>{if(last)finishTutorial(level);else{slide++;render()}});
+ action('Next',()=>{if(last)openWheelHelp(level);else{slide++;render()}});
 
  action('Return to wheel',()=>setMode('full'));
 }
@@ -1111,7 +1229,7 @@ function openAtoningBeliefs(){
 }
 function schemaSlideCount(number,section='Shame Schema'){
  showTutorialSteps(number);
- tourCount(section+' · Slide '+number+' of '+(3*beliefs.length+8));
+ tourCount(section+' · Slide '+number+' of '+(3*beliefs.length+9));
 }
 function openFullSchema(){
  fullSchemaBackIndex=readingIndex;
@@ -1274,7 +1392,7 @@ function beliefReadingView(){
    const advance=()=>showBeliefReading(beliefReading,i+1);
    if(atoning&&i>=0)advanceWithBeliefTurn(advance);else advance();
  });
- else if(atoning)action('Finish and unlock Shame Schema',()=>finishTutorial(3));
+ else if(atoning)action('Next',()=>openWheelHelp(3));
  if(!atoning&&(overview||i===beliefs.length-1))action(overview?'Skip beliefs':'Continue to the full diagram',openFullSchema);
  action(completedLevel<3?'Return to wheel':'Exit to the Agency Ring',()=>{mode='schema';chooseBelief(null)});
 }
@@ -1781,6 +1899,8 @@ function wheelLayerControl(label,callback,expanded,row=$('layerButtons')){
 }
 function unlockedLayerControls(index){
  const viceVisible=visibleLayers.has('vice');
+ const help=explorationButton($('ringToggles'),'Help',openCurrentWheelHelp);
+ help.classList.add('wheelHelpToggle');
  if(completedLevel>=2)wheelLayerControl('Vice wheel',()=>{
    if(explorePanel==='layers')toggleExpandedLayer('vice');
    else expandWheel(index);
@@ -2105,7 +2225,7 @@ function render(){
  $('wheel').removeAttribute('inert');
  $('wheel').classList.toggle('introduction',mode==='intro');
  $('wheel').classList.remove('primary-colors');
- $('wheel').classList.toggle('schema',mode==='schema'||mode==='orientation'||mode==='schemaTotal'||mode==='tour'||beliefGraphic||(mode==='patterns'&&['recap','beliefs'].includes(patternPage)));
+ $('wheel').classList.toggle('schema',mode==='schema'||mode==='orientation'||mode==='schemaTotal'||mode==='wheelHelp'||mode==='tour'||beliefGraphic||(mode==='patterns'&&['recap','beliefs'].includes(patternPage)));
  $('wheel').classList.toggle('tilt',mode==='vice'&&!ringReady);$('wheel').classList.toggle('ring',mode==='vice'&&ringReady);$('guide').removeAttribute('d');
  const label=$('hubLabel');
  label.textContent=mode==='hub' && topic===foundationTopic ? '' : mode==='hub' && topic ? topic : 'Virtues';
@@ -2133,6 +2253,7 @@ function render(){
  $('opening').setAttribute('fill',open?'black':'white');$('flap').setAttribute('fill',open?'transparent':'#d1d8cc');
  [...$('sectors').children].forEach((g,k)=>{let group=k%4===0?1:k%2===0?2:3;g.style.opacity=mode==='intro' && phase && group!==phase?.22:1;g.firstChild.setAttribute('stroke',mode==='full'&&angle!==null&&k===i?'#233c38':'none');g.firstChild.setAttribute('stroke-width',3)});
  if(mode==='full'){if(!completedLevel){$('wheel').setAttribute('inert','');$('heading').textContent='Level 1 · Virtue Wheel';$('caption').textContent='Complete the tutorial to unlock the clickable wheel.';levelControls();return}unlockedLayerControls(angle===null?null:i);if(angle===null)exploreLanding();else explorationView(i);levelControls();return}
+ if(mode==='wheelHelp'){wheelHelpView();return}
  if(mode==='tour'){tourView();return}
  if(mode==='words'){wordsView();return}
  if(mode==='shades'){shadesView();return}
