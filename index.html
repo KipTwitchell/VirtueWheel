@@ -84,8 +84,16 @@
 #tutorialSteps a{display:block;padding:10px 4px;color:inherit;text-underline-offset:3px}
 #tutorialSteps a[aria-current=step]{background:#e3ebe2;font-weight:700}
 .assessmentLink{margin:22px 0 14px}.assessmentLink a{display:inline-block;padding:10px 14px;border-radius:8px;background:#24453b;color:#fffdf7;font-weight:600;text-underline-offset:3px}
+#tutorialLevels:empty{display:none}
+#tutorialLevels{margin:15px 0}
+#tutorialLevels h2{font-size:22px}
+#tutorialLevels ol{margin:8px 0;padding-inline-start:1.75rem}
+#tutorialLevels li{padding-inline-start:.25rem;margin:5px 0}
+#tutorialLevels button{margin:0 6px 3px 0}
+#tutorialLevels button:disabled{opacity:.55;cursor:default}
 </style>
 <main><header><h1>The Virtue Wheel</h1></header>
+<section id="tutorialLevels" aria-label="Tutorials"></section>
 <div id="wheelStage"><svg id="wheel" tabindex="-1" viewBox="0 0 440 440" role="group" aria-label="Twelve virtues on a fixed color wheel with a rotating cover"><defs><mask id="coverMask"><circle cx="220" cy="220" r="211" fill="white"/><path id="notch" fill="black"/><ellipse id="opening" cx="220" cy="377" rx="43" ry="34" fill="white"/></mask></defs><defs><clipPath id="rim"><path id="outline"/></clipPath></defs><g id="projection" aria-hidden="true">
 <path d="M11 120 A209 67 0 0 0 429 120 V318 A209 67 0 0 1 11 318 Z" fill="#627b72" fill-opacity=".09"/>
 <path d="M11 120V318 M429 120V318" fill="none" stroke="#657c72" stroke-width="2"/>
@@ -1000,17 +1008,33 @@ function finishTutorial(level){
  guidedBeliefs=false;
  if(level===1&&arrivalParams.has('view'))history.replaceState(null,'','./');
  showClickableLevel(level);
+ if(level===1)window.scrollTo(0,0);
 }
 function levelControls(){
- for(let level=1;level<=3;level++){
+ const heading=document.createElement('h2');
+ heading.textContent='Tutorials';
+ const list=document.createElement('ol');
+ for(let level=1;level<=tutorialNames.length;level++){
    const name=tutorialNames[level-1];
-   if(level<=completedLevel)action('Explore '+name,()=>showClickableLevel(level));
-   if(level<=completedLevel+1)action((level<=completedLevel?'Replay ':'Start ')+name+' tutorial',()=>startTutorial(level));
-   else{
-     action('Level '+level+' · '+name+' 🔒',()=>{});
-     $('actions').lastElementChild.disabled=true;
+   const item=document.createElement('li');
+   const start=document.createElement('button');
+   start.type='button';
+   start.textContent=name;
+   start.disabled=level>completedLevel+1;
+   if(start.disabled)start.textContent+=' 🔒';
+   start.onclick=()=>startTutorial(level);
+   item.append(start);
+   if(level<=completedLevel){
+     start.setAttribute('aria-label','Replay '+name+' tutorial');
+     const explore=document.createElement('button');
+     explore.type='button';
+     explore.textContent='Explore '+name;
+     explore.onclick=()=>showClickableLevel(level);
+     item.append(explore);
    }
+   list.append(item);
  }
+ $('tutorialLevels').replaceChildren(heading,list);
 }
 
 function raiseViceWheel(scene){
@@ -2013,6 +2037,7 @@ function exploreLanding(){
 }
 
 function render(){
+ $('tutorialLevels').replaceChildren();
  $('assessmentLink').hidden=mode!=='full';
  $('tutorialSteps').replaceChildren();
  $('layerButtons').replaceChildren();
@@ -2118,10 +2143,6 @@ const arrivalParams=new URLSearchParams(location.search);
 const requestedView=arrivalParams.get('view');
 if(requestedView==='tour'){activeTutorial=1;mode='tour';slide=0;}
 if(requestedView==='guides')explorePanel='guides';
-if(!requestedView&&!arrivalParams.has('virtue')&&completedLevel>=2){
- angle=0;explorePanel='layers';visibleLayers.add('vice');
- if(completedLevel>=3)visibleLayers.add('schema');
-}
 const arrival=arrivalParams.get('virtue');
 const relationship=arrivalParams.get('compare');
 if(virtueNames.includes(arrival)){
