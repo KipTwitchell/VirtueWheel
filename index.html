@@ -1086,9 +1086,9 @@ function wheelHelpView(){
  scene.replaceChildren();
  animateWheelHelp(scene,level);
  $('heading').textContent='How to use the '+name;
- $('caption').textContent='Watch the pointer select, lock, and compare.';
+ $('caption').textContent='The Virtue Wheel has three levels. Start with the Virtue Wheel, then explore the Vice Wheel and the Shame Schema. At the end of each tutorial, tap Finish to unlock that level’s interactive wheel.';
  const prerequisite=document.createElement('p');
- prerequisite.textContent='Watch each tutorial and choose Finish on its last slide to unlock that level’s clickable wheel: Virtue Wheel, then Vice Wheel, then Shame Schema.';
+ prerequisite.textContent='Follow the pointer to see how to select an item, lock it in place, and compare it with another.';
  $('extra').append(prerequisite);
  const list=document.createElement('ol');
  for(const instruction of wheelHelp[level-1].instructions){
