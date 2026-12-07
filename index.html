@@ -2189,11 +2189,9 @@ function exploreLanding(){
 }
 
 function positionWheelReading(){
- const exploring=(mode==='full'&&angle!==null)||
-   ['vice','words','shades','neighbors'].includes(mode)||
-   (mode==='schema'&&!guidedBeliefs&&!schemaIntro&&schemaIndex!==null);
  const reading=$('wheelReading');
- const next=exploring?$('tutorialLevels'):$('assessmentLink');
+ const home=mode==='full'&&angle===null;
+ const next=$(home?'layerButtons':'tutorialLevels');
  if(reading.nextElementSibling!==next)next.before(reading);
 }
 
