@@ -937,6 +937,7 @@ function startTutorial(level){
 function showClickableLevel(level){
  if(level>completedLevel)return;
  activeTutorial=0;
+ beliefFocus=null;
  explorePanel=level===1?'':'layers';
  visibleLayers.delete('vice');
  visibleLayers.delete('schema');
@@ -1614,6 +1615,7 @@ let explorePanel='';
 const layerNames={virtue:'Virtue',schema:'Shame Schema',vice:'Vice',mercy:'Mercy',justice:'Justice',hub:'Hub'};
 const visibleLayers=new Set(['virtue']);
 let layerSelection=null,layerAnchor=null,lastLayerTap=null;
+let beliefFocus=null;
 
 let guideMode=false;
 let guideNote='';
@@ -1669,6 +1671,11 @@ function writtenIntersection(first,second){
  return '';
 }
 function guideDimmed(item){
+ if(beliefFocus!==null){
+   if(!['virtue','vice','schema'].includes(item.layer))return true;
+   const offset=(item.index-beliefFocus+12)%12;
+   return ![0,1,6,11].includes(offset);
+ }
  const source=layerAnchor||layerSelection;
  return guideMode&&source&&!sameLayerItem(source,item)&&!writtenIntersection(source,item);
 }
@@ -1699,7 +1706,8 @@ function layerText({layer,index,detail}){
 function sameLayerItem(a,b){return a&&b&&a.layer===b.layer&&a.index===b.index&&a.detail===b.detail}
 function chooseLayerItem(layer,index,fromPointer,detail){
  const item={layer,index,detail};
- if(guideDimmed(item)&&!(layer==='hub'&&detail===undefined))return;
+ if(guideDimmed(item)&&!(beliefFocus===null&&layer==='hub'&&detail===undefined))return;
+ if(layer==='schema')beliefFocus=index;
  guideNote=guideMode&&!layerAnchor?writtenIntersection(layerSelection,item):'';
  const now=performance.now();
  if(fromPointer&&sameLayerItem(lastLayerTap,item)&&now-lastLayerTap.time<360){
@@ -1718,7 +1726,8 @@ function drawLayerItem(parent,layer,index,inner,outer,fill){
  const item={layer,index};
  const selected=sameLayerItem(layerSelection,item),locked=sameLayerItem(layerAnchor,item);
  const title=layerTitle(item);
- const group=shape('g',{role:'button',tabindex:0,opacity:guideDimmed(item)?.28:1,'aria-disabled':String(Boolean(guideDimmed(item))),class:'exploreChoice','aria-label':layerNames[layer]+': '+title+(locked?', locked':''),'aria-pressed':String(Boolean(selected))},parent);
+ const disabled=Boolean(guideDimmed(item));
+ const group=shape('g',{role:'button',tabindex:disabled?-1:0,opacity:disabled?.28:1,'aria-disabled':String(disabled),class:'exploreChoice','aria-label':layerNames[layer]+': '+title+(locked?', locked':''),'aria-pressed':String(Boolean(selected))},parent);
  if(layer==='hub')shape('circle',{cx:220,cy:220,r:43,fill,stroke:locked?'#29664d':'#677a70','stroke-width':locked?4:1},group);
  else shape('path',{d:layerRingPath(index,inner,outer),fill,stroke:locked?'#f1b448':selected?'#172c25':layer==='vice'?'#718078':'#fbf8f1','stroke-width':locked?4:selected?3:1},group);
  const [x,y]=layer==='hub'?[220,220]:point((inner+outer)/2,index*30);
@@ -1739,6 +1748,7 @@ function drawLayerItem(parent,layer,index,inner,outer,fill){
      text.setAttribute('lengthAdjust','spacingAndGlyphs');
    }
  });
+ if(disabled)return;
  group.onclick=()=>chooseLayerItem(layer,index,true);
  group.onkeydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();chooseLayerItem(layer,index,false);$('layerButtons').querySelector('button')?.focus();}};
 }
@@ -1782,6 +1792,7 @@ function toggleExpandedLayer(layer){
  if(visibleLayers.has(layer)){
    visibleLayers.delete(layer);
    if(layer==='vice')visibleLayers.delete('schema');
+   if(layer==='schema'||layer==='vice')beliefFocus=null;
    if(layerSelection&&(['mercy','justice'].includes(layerSelection.layer)?!visibleLayers.has('vice'):!visibleLayers.has(layerSelection.layer)))layerSelection=null;
  }else visibleLayers.add(layer);
  render();
@@ -1844,7 +1855,8 @@ function layerExplorer(i){
  $('heading').textContent='Wheel layers';
  const expanded=visibleLayers.has('vice');
  $('caption').textContent='Double-tap any visible item to lock it. Then tap another to compare.';
- if(guideMode)$('caption').textContent='Guide mode highlights written connections. Lock an item to keep its connections in view.';
+ if(beliefFocus!==null)$('caption').textContent=beliefs[beliefFocus][0]+': tap a related item in this slice, beside it, or across the wheel.';
+ else if(guideMode)$('caption').textContent='Guide mode highlights written connections. Lock an item to keep its connections in view.';
  const schemaVisible=visibleLayers.has('schema');
  const rings={virtue:expanded?[56,122]:[61,198],schema:[123,168],vice:[169,208]};
  if(expanded&&!schemaVisible)showExpansionPreview(scene,146);
@@ -1859,7 +1871,7 @@ function layerExplorer(i){
    shape('circle',{cx:220,cy:220,r:outer,fill:'none',stroke:layer==='vice'?'#233c38':'#fbf8f1','stroke-width':1.4,'pointer-events':'none'},scene);
  }
  if(visibleLayers.has('hub'))drawLayerItem(scene,'hub',null,0,0,'#fffdf6');
- if(layerSelection||layerAnchor){
+ if(beliefFocus===null&&(layerSelection||layerAnchor)){
   wheelLayerControl('Written connections',()=>toggleWheelGuide(i),guideMode);
   if(!visibleLayers.has('hub'))wheelLayerControl('Hub',showHubChoices,false);
   if(expanded){
@@ -1930,10 +1942,12 @@ function layerExplorer(i){
  if(paragraph.hasChildNodes())readout.append(paragraph);
  if(layerSelection&&(layerSelection.layer!=='hub'||layerSelection.detail)&&!sameLayerItem(layerAnchor,layerSelection))action('Lock '+layerTitle(layerSelection),()=>{layerAnchor=layerSelection;lastLayerTap=null;render()});
  if(layerAnchor)action('Unlock '+layerTitle(layerAnchor),()=>{layerAnchor=null;lastLayerTap=null;render()});
+ if(beliefFocus!==null)action('Show all slices',()=>{beliefFocus=null;lastLayerTap=null;render()});
  if(layerSelection||layerAnchor)action('Return to '+virtueNames[i],()=>openExplorePanel(''));
 }
 
 function openExplorePanel(panel){
+ if(panel!=='layers')beliefFocus=null;
  explorePanel=panel;
  render();
  const target=$('choiceButtons').querySelector('button, a');
@@ -2158,7 +2172,7 @@ if(virtueNames.includes(arrival)){
    if(relationship==='complement')layerSelection={layer:'virtue',index:(angle+6)%12};
    else{
      visibleLayers.add('vice');
-     if(relationship==='schema')visibleLayers.add('schema');
+     if(relationship==='schema'){visibleLayers.add('schema');beliefFocus=angle;}
      layerSelection={layer:relationship,index:angle};
    }
  }
