@@ -1741,10 +1741,9 @@ function drawLayerItem(parent,layer,index,inner,outer,fill){
 }
 function expandWheel(index){
  if(completedLevel<2){startTutorial(completedLevel+1);return}
- angle=index;
- const item={layer:'virtue',index};
- layerSelection=item;
- if(lockedVirtue===index&&!layerAnchor)layerAnchor=item;
+ angle=index??0;
+ if(index!==null)layerSelection={layer:'virtue',index};
+ if(lockedVirtue!==null&&!layerAnchor)layerAnchor={layer:'virtue',index:lockedVirtue};
  lastLayerTap=null;
  visibleLayers.add('vice');
  openExplorePanel('layers');
@@ -1758,10 +1757,23 @@ function wheelLayerControl(label,callback,expanded){
  });
  button.dataset.layerControl=label;
  button.setAttribute('aria-expanded',String(expanded));
+ return button;
+}
+function unlockedLayerControls(index){
+ const viceVisible=visibleLayers.has('vice');
+ if(completedLevel>=2)wheelLayerControl('Vice wheel',()=>{
+   if(explorePanel==='layers')toggleExpandedLayer('vice');
+   else expandWheel(index);
+ },viceVisible);
+ if(completedLevel>=3){
+   const schema=wheelLayerControl('Shame Schema',()=>toggleExpandedLayer('schema'),visibleLayers.has('schema'));
+   schema.disabled=!viceVisible;
+   if(schema.disabled)schema.title='Show the Vice wheel first';
+ }
 }
 function toggleExpandedLayer(layer){
  if(layer==='vice'&&completedLevel<2){startTutorial(2);return}
- if(layer==='schema'&&completedLevel<3){startTutorial(3);return}
+ if(layer==='schema'&&(completedLevel<3||!visibleLayers.has('vice')))return;
  lastLayerTap=null;
  if(visibleLayers.has(layer)){
    visibleLayers.delete(layer);
@@ -1844,9 +1856,7 @@ function layerExplorer(i){
  }
  if(visibleLayers.has('hub'))drawLayerItem(scene,'hub',null,0,0,'#fffdf6');
  if(layerSelection||layerAnchor){
-  wheelLayerControl('Vice wheel',()=>toggleExpandedLayer('vice'),expanded);
   wheelLayerControl('Written connections',()=>toggleWheelGuide(i),guideMode);
-  if(expanded)wheelLayerControl('Shame Schema',()=>toggleExpandedLayer('schema'),schemaVisible);
   if(!visibleLayers.has('hub'))wheelLayerControl('Hub',showHubChoices,false);
   if(expanded){
     const index=(layerAnchor?.layer==='virtue'?layerAnchor.index:lockedVirtue)??layerSelection?.index??layerAnchor?.index??i;
@@ -2014,7 +2024,6 @@ function explorationView(i){
  }
  if(explorePanel==='guides')guideMenu(i);
  action(explorePanel==='compare'?'Close comparison':'Compare',()=>openExplorePanel(explorePanel==='compare'?'':'compare'));
- wheelLayerControl('Vice wheel',()=>expandWheel(i),false);
  wheelLayerControl('Written connections',()=>toggleWheelGuide(i),guideMode);
  nearbyLock($('explorationControls'),i,142,locked,()=>toggleVirtueLock(i));
  action(explorePanel==='guides'?'Close guides':'Browse guides',()=>openExplorePanel(explorePanel==='guides'?'':'guides'));
@@ -2080,7 +2089,7 @@ function render(){
  $('face').setAttribute('visibility',covered?'visible':'hidden');$('face').style.transform='rotate('+(angle||0)*30+'deg)';
  $('opening').setAttribute('fill',open?'black':'white');$('flap').setAttribute('fill',open?'transparent':'#d1d8cc');
  [...$('sectors').children].forEach((g,k)=>{let group=k%4===0?1:k%2===0?2:3;g.style.opacity=mode==='intro' && phase && group!==phase?.22:1;g.firstChild.setAttribute('stroke',mode==='full'&&angle!==null&&k===i?'#233c38':'none');g.firstChild.setAttribute('stroke-width',3)});
- if(mode==='full'){if(!completedLevel){$('wheel').setAttribute('inert','');$('heading').textContent='Level 1 · Virtue Wheel';$('caption').textContent='Complete the tutorial to unlock the clickable wheel.';levelControls();return}if(angle===null)exploreLanding();else explorationView(i);levelControls();return}
+ if(mode==='full'){if(!completedLevel){$('wheel').setAttribute('inert','');$('heading').textContent='Level 1 · Virtue Wheel';$('caption').textContent='Complete the tutorial to unlock the clickable wheel.';levelControls();return}unlockedLayerControls(angle===null?null:i);if(angle===null)exploreLanding();else explorationView(i);levelControls();return}
  if(mode==='tour'){tourView();return}
  if(mode==='words'){wordsView();return}
  if(mode==='shades'){shadesView();return}
