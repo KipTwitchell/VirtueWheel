@@ -98,6 +98,8 @@
 #ringToggles button[aria-expanded=true]{background:#24453b;color:#fffdf7}
 #ringToggles button:focus-visible{outline:2px solid #24453b;outline-offset:2px}
 #ringToggles .wheelHelpToggle{top:8px;bottom:auto}
+#actions .tutorialNext{background:#24453b;color:#fffdf7;border-color:#24453b;font-weight:700}
+#actions .tutorialNext:focus-visible{outline:2px solid #24453b;outline-offset:2px}
 </style>
 <main><header><h1>The Virtue Wheel</h1></header>
 <div id="wheelStage"><svg id="wheel" tabindex="-1" viewBox="0 0 440 440" role="group" aria-label="Twelve virtues on a fixed color wheel with a rotating cover"><defs><mask id="coverMask"><circle cx="220" cy="220" r="211" fill="white"/><path id="notch" fill="black"/><ellipse id="opening" cx="220" cy="377" rx="43" ry="34" fill="white"/></mask></defs><defs><clipPath id="rim"><path id="outline"/></clipPath></defs><g id="projection" aria-hidden="true">
@@ -168,6 +170,24 @@ function action(label,fn,group,icon){
    section.append(summary,document.createElement('div'));$('actions').append(section);
  }
  section.lastElementChild.append(b);
+}
+
+function isTutorialSlide(){
+ return activeTutorial>0&&['tour','schema','schemaTotal','orientation','schemaText','wheelHelp'].includes(mode);
+}
+function tutorialNext(label,callback){
+ action(label,callback);
+ if(isTutorialSlide())$('actions').lastElementChild.classList.add('tutorialNext');
+}
+function advanceTutorialByDefault(event){
+ if(!isTutorialSlide()||event.defaultPrevented)return;
+ if(event.target.closest?.('button, a, summary, input, [role="button"], [role="checkbox"]'))return;
+ if(window.getSelection()?.type==='Range')return;
+ const next=$('actions').querySelector('.tutorialNext:not(:disabled)');
+ if(next){
+   event.preventDefault();
+   next.click();
+ }
 }
 
 function setMode(next){clearTimeout(timer);recentSliceTap=null;if(next==='covered')lockedVirtue=null;mode=next;open=false;if(next==='covered' && angle===null)angle=3;render()}
@@ -571,7 +591,7 @@ function playAgencyIntro(scene,total=false){
      if(guidedBeliefs&&fromOverviewTour){schemaIntro=false;guidedBeliefs=false;setMode('tour')}
      else setMode(schemaOrigin);
    });
-   action('Next',()=>{schemaIntro=true;render()});
+   tutorialNext('Next',()=>{schemaIntro=true;render()});
    return;
  }
  function end(){cancelAnimationFrame(frame);finishAgencyIntro()}
@@ -591,7 +611,7 @@ function playAgencyIntro(scene,total=false){
  }
  if(guidedBeliefs){
    action('Back',()=>{schemaIntro='overview';render()});
-   action('Next',end);
+   tutorialNext('Next',end);
    if(resumeIntroStage){resumeIntroStage=0;draw(stops[stops.length-1])}
    else playWhileReading(stops[stops.length-1],draw);
    return;
@@ -1098,7 +1118,7 @@ function wheelHelpView(){
  if(activeTutorial){
    const steps=tutorialSteps(level);
    action('Back',steps[steps.length-2][1]);
-   action(level===3?'Finish and unlock Shame Schema':'Finish tutorial',()=>finishTutorial(level));
+   tutorialNext(level===3?'Finish and unlock Shame Schema':'Finish tutorial',()=>finishTutorial(level));
    showTutorialSteps(steps.length);
    tourCount(name+' · Slide '+steps.length+' of '+steps.length);
  }else{
@@ -1217,7 +1237,7 @@ function tourView(){
  action('Back',()=>{if(slide===(activeTutorial===2?viceStart:0))setMode('full');else{slide--;render()}});
  const last=slide===(level===1?viceStart-1:slides.length-1);
  showTutorialSteps(slide-first+1);
- action('Next',()=>{if(last)openWheelHelp(level);else{slide++;render()}});
+ tutorialNext('Next',()=>{if(last)openWheelHelp(level);else{slide++;render()}});
 
  action('Return to wheel',()=>setMode('full'));
 }
@@ -1346,12 +1366,12 @@ function shameHalvesView(){
    schemaSlideCount(beliefs.length+13,responseSection);
    const resume=index=>{mode='schema';chooseBelief(index)};
    action('Back to Broken',()=>resume(5));
-   action('Continue to Privileged',()=>advanceWithBeliefTurn(()=>resume(6)));
+   tutorialNext('Continue to Privileged',()=>advanceWithBeliefTurn(()=>resume(6)));
    action('Return to Shame Schema',()=>resume(null));
  }else{
    schemaSlideCount(10);
    action('Back to Broken',()=>showBeliefReading('belief',5));
-   action('Continue to Privileged',()=>showBeliefReading('belief',6));
+   tutorialNext('Continue to Privileged',()=>showBeliefReading('belief',6));
  }
 }
 function beliefReadingView(){
@@ -1387,13 +1407,14 @@ function beliefReadingView(){
    }
    mode='schema';schemaIntro=true;resumeIntroStage=3;render();
  });
- if(!atoning&&i===5)action('Explore the shame halves',()=>showBeliefReading('halves',5));
- else if(i<beliefs.length-1)action(overview?(atoning?'Begin':'Explore beliefs'):'Next belief',()=>{
+ if(!atoning&&i===5)tutorialNext('Explore the shame halves',()=>showBeliefReading('halves',5));
+ else if(i<beliefs.length-1)tutorialNext(overview?(atoning?'Begin':'Explore beliefs'):'Next belief',()=>{
    const advance=()=>showBeliefReading(beliefReading,i+1);
    if(atoning&&i>=0)advanceWithBeliefTurn(advance);else advance();
  });
- else if(atoning)action('Next',()=>openWheelHelp(3));
- if(!atoning&&(overview||i===beliefs.length-1))action(overview?'Skip beliefs':'Continue to the full diagram',openFullSchema);
+ else if(atoning)tutorialNext('Next',()=>openWheelHelp(3));
+ if(!atoning&&overview)action('Skip beliefs',openFullSchema);
+ if(!atoning&&i===beliefs.length-1)tutorialNext('Continue to the full diagram',openFullSchema);
  action(completedLevel<3?'Return to wheel':'Exit to the Agency Ring',()=>{mode='schema';chooseBelief(null)});
 }
 function schemaTotalView(){
@@ -1405,7 +1426,7 @@ function schemaTotalView(){
  playAgencyIntro(scene,true);
  schemaSlideCount(beliefs.length+5);
  action('Back',()=>showBeliefReading('belief',fullSchemaBackIndex));
- action('Follow the ring clockwise',orientBeliefs);
+ tutorialNext('Follow the ring clockwise',orientBeliefs);
 }
 function orientBeliefs(){
  schemaIndex=0;setMode('orientation');
@@ -1431,7 +1452,7 @@ function orientationView(){
  });
  function resume(index){mode='schema';chooseBelief(index)}
  action('Back',()=>setMode('schemaTotal'));
- action('Explore virtue and vice responses',startBeliefRelationships);
+ tutorialNext('Explore virtue and vice responses',startBeliefRelationships);
  action('Skip to atoning beliefs',openAtoningBeliefs);
  action('Return to Shame Schema',()=>resume(null));
 }
@@ -1481,9 +1502,9 @@ function schemaView(){
      if(i>0){chooseBelief(i-1);return}
      orientBeliefs();
    });
-   if(guidedBeliefs&&i===beliefs.length-1)action('Continue to atoning beliefs',openAtoningBeliefs);
-   else if(guidedBeliefs&&i===5)action('Explore the shame halves',()=>showBeliefReading('responseHalves',5));
-   else action('Next belief',()=>{
+   if(guidedBeliefs&&i===beliefs.length-1)tutorialNext('Continue to atoning beliefs',openAtoningBeliefs);
+   else if(guidedBeliefs&&i===5)tutorialNext('Explore the shame halves',()=>showBeliefReading('responseHalves',5));
+   else tutorialNext('Next belief',()=>{
      const advance=()=>chooseBelief((i+1)%12);
      if(guidedBeliefs)advanceWithBeliefTurn(advance);else advance();
    });
@@ -2300,7 +2321,15 @@ let start=null;
 $('wheel').onpointerdown=e=>{if(mode==='covered'&&e.target!==$('flap')&&e.target!==$('hubTarget')){start=bearing(e);$('wheel').setPointerCapture(e.pointerId)}};
 $('wheel').onpointercancel=()=>start=null;
 $('wheel').onpointerup=e=>{if(start!==null){const turns=Math.round((((bearing(e)-start+540)%360)-180)/30);start=null;if(turns)step(turns)}};
-document.onkeydown=e=>{if((mode==='covered'||(mode==='vice'&&ringReady))&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();(mode==='vice'?advancePair:step)(e.key==='ArrowLeft'?-1:1)}};
+$('wheelStage').addEventListener('click',advanceTutorialByDefault);
+$('wheelReading').addEventListener('click',advanceTutorialByDefault);
+document.onkeydown=e=>{
+ if(e.key==='Enter'&&!e.repeat&&(e.target===document.body||e.target===$('heading')))advanceTutorialByDefault(e);
+ if((mode==='covered'||(mode==='vice'&&ringReady))&&['ArrowLeft','ArrowRight'].includes(e.key)){
+   e.preventDefault();
+   (mode==='vice'?advancePair:step)(e.key==='ArrowLeft'?-1:1);
+ }
+};
 const arrivalParams=new URLSearchParams(location.search);
 const requestedView=arrivalParams.get('view');
 if(requestedView==='tour'){activeTutorial=1;mode='tour';slide=0;}
