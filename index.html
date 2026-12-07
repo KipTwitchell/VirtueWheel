@@ -991,18 +991,18 @@ function schemaTutorialSteps(){
 const wheelHelp = [
  {focus:3, target:9, first:'Patience', second:'Diligence', instructions:[
    'Tap a virtue to read about it below the wheel.',
-   'Double-tap the virtue or tap its padlock to lock it. Tap a second virtue to compare, such as Diligence across from Patience.',
-   'Tap the hub to explore its attributes. The Vice Wheel tutorial unlocks the outer ring.'
+   'Double-tap a virtue or tap its padlock to lock it. Then tap another virtue to compare. Try Patience and Diligence, which sit across from each other.',
+   'Tap the central hub to explore its attributes. The Vice Wheel tutorial unlocks the outer ring.'
  ]},
  {focus:3,target:3,first:'Patience',second:'Derelict',instructions:[
    'Tap + Vice wheel to show the outer ring.',
-   'Lock a virtue, then tap a vice to compare. In this example, Patience stays locked while you look at Derelict in the same slice.',
+   'Lock a virtue, then tap a vice to compare. Here, Patience stays locked as you select Derelict in the same slice.',
    'The Shame Schema tutorial unlocks the middle ring. Keep the vices visible to reveal it.'
  ]},
  {focus:3,target:9,first:'Abandoned',second:'Alone',instructions:[
    'Show the vice ring, then tap + Shame Schema to reveal the beliefs.',
-   'Tap a belief to highlight its own slice, the two beside it, and its opposite. Those are the slices you can explore next.',
-   'Lock the belief to keep it in view while you compare. In this example, Abandoned stays locked while you tap Alone. Use Show all slices to clear the focus.'
+   'Tap a belief to highlight the slices you can explore next: its own slice, its two neighbors, and the one across the wheel.',
+   'Lock a belief to keep it in view while you compare. Try locking Abandoned and tapping Alone. Tap Show all slices to see the full wheel again.'
  ]}
 ];
 let helpLevel=1;
@@ -1086,10 +1086,7 @@ function wheelHelpView(){
  scene.replaceChildren();
  animateWheelHelp(scene,level);
  $('heading').textContent='How to use the '+name;
- $('caption').textContent='The Virtue Wheel has three levels. Start with the tutorials of each level, the Virtue Wheel, then explore the Vice Wheel and the Shame Schema. At the end of each tutorial, tap Finish to unlock that level’s interactive wheel.';
- const prerequisite=document.createElement('p');
- prerequisite.textContent='Follow the pointer to see how to select an item, lock it in place, and compare it with another.';
- $('extra').append(prerequisite);
+ $('caption').textContent='The Virtue Wheel has three levels. Begin with the Virtue Wheel tutorial, then move on to the Vice Wheel and Shame Schema tutorials. Tap Finish at the end of each tutorial to unlock that level’s interactive wheel.';
  const list=document.createElement('ol');
  for(const instruction of wheelHelp[level-1].instructions){
    const item=document.createElement('li');
