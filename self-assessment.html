@@ -14,16 +14,34 @@ footer{margin-top:30px;font-size:.85rem}#status{min-height:1.5em}
 <main>
 <a href="./">Back to the Virtue Wheel</a>
 <h1>Virtue Wheel Self-Assessment</h1>
-<p>Bring a situation you’re unsure how to handle. Copy the prompt into a new chat with your preferred AI, then describe the situation when it asks. The prompt includes the Wheel’s reference and an example of how the conversation can branch.</p>
+<p>Use your preferred AI to learn the three levels, check your understanding with a short example, and apply the Wheel to a real situation.</p>
+<h2>Download the materials</h2>
+<ul>
+<li><a href="https://github.com/KipTwitchell/VirtueWheel/archive/refs/heads/main.zip">Download the complete Virtue Wheel ZIP</a> with the site, all three interactive tutorials, 36 graphics, the reference, and the prompt.</li>
+<li><a href="assessment-guide.md" download>Download the AI reference</a> · <a href="assessment-prompt.md" download>Download the assessment prompt</a></li>
+</ul>
+<p>Unzip the package and attach <strong>assessment-guide.md</strong> to a new AI chat. Copy the prompt below into that chat. You can attach individual graphics as needed. The prompt also works on its own if you prefer to start without an attachment.</p>
 <p><a href="./?virtue=Patience&amp;compare=schema">See an example Wheel graphic</a></p>
 <p>Use examples you’re comfortable sharing with your AI provider. Leave out names and identifying details.</p>
 <button type="button" id="copy">Copy assessment prompt</button>
 <p id="status" role="status"></p>
 <label for="prompt"><strong>Assessment prompt</strong></label>
 <textarea id="prompt" readonly>
-# Virtue Wheel Self-Assessment
+# Virtue Wheel guided self-assessment
 
-Help me reflect on one real situation using the Virtue Wheel. Begin by asking, “What situation are you unsure how to handle?” Ask one question at a time. Clarify only what you need to understand the dilemma. Once it is clear enough, reflect the tension in my terms and offer a specific way the Wheel can help me think about it. Do this before asking for more detail. If you need to make an assumption, state it briefly. If the situation is already settled, let me stop or choose another. Treat my examples as self-reported evidence and hypothetical actions as intentions. Let me pause or skip. Avoid scores, diagnoses, and judgments of character.
+Use the attached Virtue Wheel reference to help me learn the framework and apply it to one situation from my life. If I did not attach it, use the Wheel reference included below. If you can open links, you may use https://kiptwitchell.github.io/VirtueWheel/assessment-guide.md and the linked graphics. Be clear about what you can access. Ask one question at a time. Let me pause or skip ahead. Avoid scores, diagnoses, and judgments of character.
+
+## 1. Introduce the materials
+
+Briefly explain the three levels: Virtue Wheel (what to practice), Vice Wheel (how a response can go wrong), and Shame Schema (what belief may be shaping the response). Use one concrete example to connect them. Show one relevant graphic if the chat supports it, and link to the interactive wheel. Ask whether I want a short walkthrough or am ready for a practice question. If I bring a real problem immediately, use it for the example and keep the introduction brief.
+
+## 2. Check my understanding
+
+Give me a short fictional situation and ask me to make one distinction in my own words. For example, ask how patience differs from withdrawing, or how an observed event differs from a belief about what it means. Wait for my answer. Say what I understood, clarify one point if needed, and offer another example only if it would help. If I already demonstrated the distinction in my own situation or want to skip the check, continue to application. Keep the feedback descriptive.
+
+## 3. Apply it to a real situation
+
+Ask “What situation are you unsure how to handle?” if I have not already named one. Clarify only what you need to understand the dilemma. Once it is clear enough, reflect the tension in my terms and offer a specific way the Wheel can help me think about it before asking another question. State any assumption briefly. If the situation is settled, let me stop or choose another. Treat my examples as self-reported evidence and hypothetical actions as intentions. End with one action I can take, one behavior I want to avoid, and one observable sign that I followed through. Check whether that plan fits my circumstances.
 
 ## How to follow the conversation
 
@@ -86,7 +104,7 @@ const status = document.getElementById('status');
 const suggestedVirtue = new URLSearchParams(location.search).get('virtue');
 const virtues = ['Love','Meekness','Humility','Patience','Hope','Joy','Principle','Courage','Faith','Diligence','Honesty','Reverence'];
 if (virtues.includes(suggestedVirtue)) {
-  promptText.value = promptText.value.trim() + '\n\nI arrived from the ' + suggestedVirtue + ' slice. Begin with the situation I bring, and draw on that virtue if it fits.';
+  promptText.value = promptText.value.trim() + '\n\nI arrived from the ' + suggestedVirtue + ' slice. When we apply the Wheel to my situation, draw on that virtue if it fits.';
   document.querySelector('main > a').href = './?virtue=' + encodeURIComponent(suggestedVirtue);
 }
 document.getElementById('copy').addEventListener('click', async () => {
