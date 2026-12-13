@@ -101,7 +101,7 @@
 #actions .tutorialNext{background:#24453b;color:#fffdf7;border-color:#24453b;font-weight:700}
 #actions .tutorialNext:focus-visible{outline:2px solid #24453b;outline-offset:2px}
 #lettersLink a,.wheelLetter{color:#24453b;font-weight:650;text-underline-offset:.2em}
-.wheelLetter{display:inline-block;padding:.45em 0}
+.wheelLetter{display:block;width:fit-content;padding:.45em 0}
 </style>
 <main><header><h1>The Virtue Wheel</h1></header>
 <div id="wheelStage"><svg id="wheel" tabindex="-1" viewBox="0 0 440 440" role="group" aria-label="Twelve virtues on a fixed color wheel with a rotating cover"><defs><mask id="coverMask"><circle cx="220" cy="220" r="211" fill="white"/><path id="notch" fill="black"/><ellipse id="opening" cx="220" cy="377" rx="43" ry="34" fill="white"/></mask></defs><defs><clipPath id="rim"><path id="outline"/></clipPath></defs><g id="projection" aria-hidden="true">
@@ -403,14 +403,6 @@ const vices=[
  ['Prideful','Self-righteous'],['Overbearing','Despotic'],['Presumptuous','Arrogant'],
  ['Compulsive','Controlling'],['Cruel','Despairing'],['Merciless','Fanatical']
 ];
-const thoughts=[
- 'Love moves me to care for another person.','Meekness makes room for a gentle response.',
- 'Humility keeps me teachable.','Patience gives things time to unfold.',
- 'Hope looks forward to good things.','Joy makes room for gladness.',
- 'Principles help me act consistently.','Courage helps me stand up for what is right.',
- 'Faith gives me confidence to act.','Diligence helps me follow through.',
- 'Honesty helps me face what is real.','Reverence helps me treat important things with respect.'
-];
 let viceOrigin, viceIndex, across=false;
 let ringReady=false, revealTimer;
 function settleRing(){
@@ -463,8 +455,8 @@ function viceView(){
      $('guide').setAttribute('d','M'+inside+(across?' L220,220':'')+' L'+rim);
    }else $('guide').setAttribute('d','M'+top(start)+(across?' L'+top(end):'')+' L'+[end[0],247.6+.32*end[1]].join(','));
  }
- $('heading').textContent=picked?positions[viceIndex].slice(0,2).join(' / '):'Virtues and vices';
- $('caption').textContent=picked?thoughts[viceIndex]:(ringReady?'Tap a vice on the outer ring to see its relationship to the virtue inside.':'The wheel tilts to reveal the vices beneath the virtues.');
+ $('heading').textContent=picked?virtueNames[viceIndex]:'Virtues and vices';
+ $('caption').textContent=picked?virtueProfiles[viceIndex][0]:(ringReady?'Tap a vice on the outer ring to see its relationship to the virtue inside.':'The wheel tilts to reveal the vices beneath the virtues.');
  if(!ringReady){guideControls(settleRing,settleRing);return}
  if(picked){
    const message=document.createElement('p');
@@ -472,8 +464,9 @@ function viceView(){
    title.textContent=across?'At the opposite rim: ':'At this position: ';
    message.append(title,vices[target].join(' / '));$('extra').append(message);
    const detail=document.createElement('p');
-   detail.textContent=across?'Here the complement, '+positions[target].slice(0,2).join(' / ')+', is carried too far.':'These are the extremes the manuscript places beneath this virtue.';
+   detail.textContent=(across?'These are the vices paired with '+virtueNames[target]+', the complement. ':'')+beliefContrasts[target][1];
    $('extra').append(detail);
+   appendVirtueLetters(viceIndex);
    action(across?'Show directly below':'Trace across to the opposite vice',()=>{across=!across;render()});
  }
  action('Previous pair',()=>advancePair(-1));action('Next pair',()=>advancePair(1));
@@ -653,7 +646,7 @@ function enterSchema(){
 }
 function chooseBelief(index){if(index===null&&completedLevel<3){activeTutorial=0;guidedBeliefs=false;setMode('full');return}if(index===null)guidedBeliefs=false;schemaIndex=index;render()}
 let guidedBeliefs=false,slide=0,fromOverviewTour=false,resumeIntroStage=0;
-const slides=[["The color wheel", "Red, yellow, and blue give us three starting points. Watch the colors between them light up in groups. Where does red give way to orange? Follow that part of the circle with your eye.", "colors", [], "spectrum"], ["Complementary colors", "Find red and look across the center to green. Colors half a turn apart are called complements. What might it mean for two virtues to complement each other?", "colors", [0, 6], "complement"], ["What are the most important virtues?", "Could a color wheel help us organize virtues? How would we give each virtue a place and still value them all?", "colors", [], "question"], ["A list of 100 attributes", "From a list of 100 attributes, which would you choose first? Think of someone who did something you find difficult. Which quality helped them do it?", "colors", [], "hundred"], ["Kindness makes the first visit", "At a church meeting, Ben had something to say about every person who needed help. He had already visited each home that week. What did his kindness let him see before anyone asked him to act?", "colors", [], "kind"], ["Diligence gives a hard problem a next step", "Near the end of meetings, Glen would bring up poverty again. When the group agreed on something it could do, he put it on his list alongside the urgent work and did it. What might have slipped away without his diligence?", "colors", [], "diligent"], ["Compassion helps someone feel understood", "As a wilderness guide, Abby worked with young people who struggled with learning. She knew from her own schooling what that could feel like. What could she offer a discouraged young person because she had struggled too?", "colors", [], "compassion"], ["A place for every color", "Find red, yellow, and blue on the wheel. Now look at the colors between them. Could three virtues help us see where the others belong?", "colors", [0, 4, 8], "anchors"], ["The primary virtues", "If red stood for Love, yellow for Hope, and blue for Faith, what might we place across from each one?", "wheel", [0, 4, 8], "primary"], ["Principle across from Love", "Suppose someone you love asks you to keep a secret that could hurt someone else. What promise could you honestly make? Try placing Principle across from Love as you consider how to care for both people.", "wheel", [0, 6], "pair"], ["Humility across from Faith", "Think of a time you felt confident enough to act, and someone saw something you had missed. What would it take to hear them out? Perhaps Humility gives Faith room to learn.", "wheel", [8, 2], "pair"], ["Honesty across from Hope", "Imagine hoping to finish something by Friday. On Thursday you see how much work remains. Could an honest account help you choose a next step worth hoping for?", "wheel", [4, 10], "pair"], ["The basic virtue wheel", "With six places marked, what might fit between them? Even a single color has tints and shades. Imagine how Mercy or Justice might change the way you keep a promise.", "wheel", [], "tints"], ["Meekness and Courage", "Meekness lets me receive a hard word gently. Courage helps me speak when someone needs defending. A difficult conversation may ask for both.", "wheel", [1, 7], "pair"], ["Diligence and Patience", "While I wait for something I cannot hurry, what work can I still do today? Follow the line from Patience across to Diligence.", "wheel", [3, 9], "pair"], ["Joy and Reverence", "Joy welcomes a good thing. Reverence gives it weight. Think of a celebration where laughter gives way to a moment of quiet.", "wheel", [5, 11], "pair"], ["Child-like virtues and virtues of maturity", "Trace the warm colors from Love to Joy. Which qualities here remind you of a child? Which qualities across the circle have you grown into by taking responsibility?", "figure3", [], "halves"], ["Experience and expectation", "Think of a time you waited for good news. Did Patience, Hope, or Joy shape the waiting? Across the wheel, which qualities helped you draw on what experience had taught you?", "wheel", [3, 4, 5, 9, 10, 11], "quadrants"], ["Taking action and being acted upon", "Being corrected may call for Meekness, Humility, and Patience. Initiating a change may call for Diligence, Faith, and Courage.", "wheel", [1, 2, 3, 7, 8, 9], "quadrants"], ["The special power of Love", "Look from Love to the wedge called Virtuous. Its broad name suggests how many virtues it can take to love someone well.", "wheel", [0, 6], "pair"], ["Other attributes", "So far we have looked across the wheel. Now look at its outline, how we move through it, and what holds it together at the center.", "wheel", [], "center"], ["Integrity", "Imagine pressure pulling one side of the wheel out of shape. If its outline represented Integrity, where would you see the strain of living one way in public and another in private?", "hub", [], "hub"], ["Temperance", "Think of a time when waiting patiently gave way to taking action. What if Temperance showed up in how deliberately you moved between the two?", "hub", [], "hub"], ["Holiness, gratitude, and mindfulness", "Bring to mind a gift you received today. Perhaps mindfulness helped you notice it and gratitude shaped how you received it. What might it mean to place Holiness at their center?", "hub", [], "hub"], ["Obedience and wisdom", "View the wheel from the side. If the upper floor represented virtue, what part might Wisdom play in recognizing a step upward, and Obedience in taking it?", "figure6", [], "hub"], ["The vice wheel", "The lower floor has a wheel of its own. Seen from above, its positions can be read around the rim of the virtue wheel.", "figure5", [], "vice-floor"], ["Virtues and vices", "Follow Love outward. When might caring for someone become dependence? Try the same question at another wedge. What would it look like to carry that virtue too far?", "figure5", [], "vice-extreme"], ["If the vice wheel were colored", "Love is red at the top of the virtue wheel. If we colored the vice wheel, its red would sit at the bottom, at Pride. When pride leads me to look down on someone, how might it become a form of hate?", "wheel", [], "pride-red"], ["Where would Fear and Despair go?", "Follow blue from Faith across to Fear. What becomes hard to do when doubt takes the place of trust? Then follow yellow from Hope across to Despair. What happens when a better future feels impossible?", "wheel", [], "fear-despair"], ["What is farthest from a virtue?", "Try tracing Love in two directions. Moving outward, caring can become dependence. Moving across, you pass through its complement, Principle. If being principled hardens into self-righteous pride, it can become a form of hate. Could the deepest opposite of any virtue be the vice of its complement?", "wheel", [], "opposite-path"], ["Triadic complements", "Suppose certainty about a principle is hardening into arrogance. Humility lets me hear another person. Honesty helps me admit what I missed.", "wheel", [2, 6, 10], "triad"], ["A color wheel or a periodic table?", "A color wheel shows how colors relate. A periodic table gives each element a place of its own. Find carbon, marked C. What if Honesty, too, deserved its own place?", "wheel", [10], "table"], ["A periodic table of virtues", "Imagine each virtue as an element. A table could group those elements by the relationships the wheel makes visible.", "wheel", [0, 4, 8], "elements"], ["What do the numbers tell us?", "Carbon’s 6 tells us how many protons it has. What could we count or time to learn something about a virtue? For Patience, we might count interruptions or time how long we wait before replying.", "wheel", [], "atom"], ["What could we observe about a virtue?", "Suppose you waited ten seconds before replying. Were you listening patiently, or just waiting for your turn to speak? What else might help you tell the difference?", "wheel", [3], "measure"], ["The wheel on one page", "Take in the whole drawing. Next, follow one position at a time around the Shame Schema to read a shame belief and the atoning belief that answers it.", "poster", [], "poster"]];
+const slides=[["The color wheel", "Red, yellow, and blue give us three starting points. Watch the colors between them light up in groups. Where does red give way to orange? Follow that part of the circle with your eye.", "colors", [], "spectrum"], ["Complementary colors", "Find red and look across the center to green. Colors half a turn apart are called complements. What might it mean for two virtues to complement each other?", "colors", [0, 6], "complement"], ["What are the most important virtues?", "Could a color wheel help us organize virtues? How would we give each virtue a place and still value them all?", "colors", [], "question"], ["A list of 100 attributes", "From a list of 100 attributes, which would you choose first? Think of someone who did something you find difficult. Which quality helped them do it?", "colors", [], "hundred"], ["Kindness makes the first visit", "At a church meeting, Ben had something to say about every person who needed help. He had already visited each home that week. What did his kindness let him see before anyone asked him to act?", "colors", [], "kind"], ["Diligence gives a hard problem a next step", "Near the end of meetings, Glen would bring up poverty again. When the group agreed on something it could do, he put it on his list alongside the urgent work and did it. What might have slipped away without his diligence?", "colors", [], "diligent"], ["Compassion helps someone feel understood", "As a wilderness guide, Abby worked with young people who struggled with learning. She knew from her own schooling what that could feel like. What could she offer a discouraged young person because she had struggled too?", "colors", [], "compassion"], ["A place for every color", "Find red, yellow, and blue on the wheel. Now look at the colors between them. Could three virtues help us see where the others belong?", "colors", [0, 4, 8], "anchors"], ["The primary virtues", "If red stood for Love, yellow for Hope, and blue for Faith, we could begin with three different powers. Love centers us on whom we care for. Hope sees a good possibility. Faith gives us confidence to take a step while the outcome is uncertain.", "wheel", [0, 4, 8], "primary"], ["Principle across from Love", "Love notices what someone needs. Principle helps me keep a fair boundary while I care for them. If someone I love asks me to keep a secret that could hurt another person, what responsibility do I have to each of them?", "wheel", [0, 6], "pair"], ["Humility across from Faith", "Faith gives me confidence to act. Humility keeps me teachable as I act. If someone sees something I missed, I can take their correction seriously and still move forward with what I have good reason to trust.", "wheel", [8, 2], "pair"], ["Honesty across from Hope", "Hope looks for what might still work. Honesty checks what the facts allow. If I hope to finish by Friday and see on Thursday how much remains, I can tell others what is realistic and look for a smaller step I can complete.", "wheel", [4, 10], "pair"], ["The basic virtue wheel", "With six places marked, what might fit between them? Even a single color has tints and shades. Imagine how Mercy or Justice might change the way you keep a promise.", "wheel", [], "tints"], ["Meekness and Courage", "Meekness helps me hear a hard word and answer gently. Courage helps me speak when something still needs to be put right. I can accept the part of a correction that is fair and calmly raise what it missed.", "wheel", [1, 7], "pair"], ["Diligence and Patience", "Patience gives a person or a process the time it needs. Diligence keeps me working on what I can do in the meantime. A child may need time to learn a chore. I can let them try and be ready to teach again tomorrow.", "wheel", [3, 9], "pair"], ["Joy and Reverence", "Joy welcomes what is good. Reverence gives what matters the care it deserves. At a family gathering, I can laugh with everyone and listen with care when someone shares a memory that is sacred to them.", "wheel", [5, 11], "pair"], ["Child-like virtues and virtues of maturity", "Trace the warm colors from Love to Joy. Which qualities here remind you of a child? Which qualities across the circle have you grown into by taking responsibility?", "figure3", [], "halves"], ["Experience and expectation", "Think of a time you waited for good news. Did Patience, Hope, or Joy shape the waiting? Across the wheel, which qualities helped you draw on what experience had taught you?", "wheel", [3, 4, 5, 9, 10, 11], "quadrants"], ["Taking action and being acted upon", "Being corrected may call for Meekness, Humility, and Patience. Initiating a change may call for Diligence, Faith, and Courage.", "wheel", [1, 2, 3, 7, 8, 9], "quadrants"], ["The special power of Love", "Look from Love to the wedge called Virtuous. Its broad name suggests how many virtues it can take to love someone well.", "wheel", [0, 6], "pair"], ["Other attributes", "So far we have looked across the wheel. Now look at its outline, how we move through it, and what holds it together at the center.", "wheel", [], "center"], ["Integrity", "Imagine pressure pulling one side of the wheel out of shape. If its outline represented Integrity, where would you see the strain of living one way in public and another in private?", "hub", [], "hub"], ["Temperance", "Think of a time when waiting patiently gave way to taking action. What if Temperance showed up in how deliberately you moved between the two?", "hub", [], "hub"], ["Holiness, gratitude, and mindfulness", "Bring to mind a gift you received today. Perhaps mindfulness helped you notice it and gratitude shaped how you received it. What might it mean to place Holiness at their center?", "hub", [], "hub"], ["Obedience and wisdom", "View the wheel from the side. If the upper floor represented virtue, what part might Wisdom play in recognizing a step upward, and Obedience in taking it?", "figure6", [], "hub"], ["The vice wheel", "The lower floor has a wheel of its own. Seen from above, its positions can be read around the rim of the virtue wheel.", "figure5", [], "vice-floor"], ["Virtues and vices", "Follow Love outward. When might caring for someone become dependence? Try the same question at another wedge. What would it look like to carry that virtue too far?", "figure5", [], "vice-extreme"], ["If the vice wheel were colored", "Love is red at the top of the virtue wheel. If we colored the vice wheel, its red would sit at the bottom, at Pride. When pride leads me to look down on someone, how might it become a form of hate?", "wheel", [], "pride-red"], ["Where would Fear and Despair go?", "Follow blue from Faith across to Fear. What becomes hard to do when doubt takes the place of trust? Then follow yellow from Hope across to Despair. What happens when a better future feels impossible?", "wheel", [], "fear-despair"], ["What is farthest from a virtue?", "Try tracing Love in two directions. Moving outward, caring can become dependence. Moving across, you pass through its complement, Principle. If being principled hardens into self-righteous pride, it can become a form of hate. Could the deepest opposite of any virtue be the vice of its complement?", "wheel", [], "opposite-path"], ["Triadic complements", "Suppose certainty about a principle is hardening into arrogance. Humility lets me hear another person. Honesty helps me admit what I missed.", "wheel", [2, 6, 10], "triad"], ["A color wheel or a periodic table?", "A color wheel shows how colors relate. A periodic table gives each element a place of its own. Find carbon, marked C. What if Honesty, too, deserved its own place?", "wheel", [10], "table"], ["A periodic table of virtues", "Imagine each virtue as an element. A table could group those elements by the relationships the wheel makes visible.", "wheel", [0, 4, 8], "elements"], ["What do the numbers tell us?", "Carbon’s 6 tells us how many protons it has. What could we count or time to learn something about a virtue? For Patience, we might count interruptions or time how long we wait before replying.", "wheel", [], "atom"], ["What could we observe about a virtue?", "Suppose you waited ten seconds before replying. Were you listening patiently, or just waiting for your turn to speak? What else might help you tell the difference?", "wheel", [3], "measure"], ["The wheel on one page", "Take in the whole drawing. Next, follow one position at a time around the Shame Schema to read a shame belief and the atoning belief that answers it.", "poster", [], "poster"]];
 function tourCount(message){
  $('tourCount').textContent=message;
 }
@@ -1241,6 +1234,8 @@ function tourView(){
    });
  }else if(cue==='vice-floor')raiseViceWheel(scene);
  else teachWheel(scene,art,cue,focus);
+ if(cue==='diligent')appendVirtueLetters(9);
+ if(art==='wheel'&&focus.length===2&&(focus[0]+6)%12===focus[1])appendVirtueLetters(...focus);
  action('Back',()=>{if(slide===(activeTutorial===2?viceStart:0))setMode('full');else{slide--;render()}});
  const last=slide===(level===1?viceStart-1:slides.length-1);
  showTutorialSteps(slide-first+1);
@@ -1379,6 +1374,7 @@ function beliefReadingView(){
    ? 'For example, when I think “I am not good enough,” Love helps me accept care. Principle helps me ask what I can learn. I can seek support and take responsibility without grasping for approval or insisting that I am always right.'
    : '“'+response+'”';
  $('extra').append(note);
+ if(!overview)appendVirtueLetters(i,(i+6)%12);
  action('Back',()=>{
    if(!overview){showBeliefReading('atoning',i-1);return}
    if(atoningBackIndex===null)orientBeliefs();
@@ -1471,6 +1467,7 @@ function schemaView(){
    if(!guidedBeliefs)passage('Atoning belief','“'+beliefs[i][2]+'”');
    passage(positions[i].slice(0,2).join(' / ')+' — If I reject the belief.',beliefContrasts[i][0]);
    passage(vices[i].join(' / ')+' — If I take it as true.',beliefContrasts[i][1]);
+   appendVirtueLetters(i);
    if(!guidedBeliefs)action('Previous belief',()=>chooseBelief((i+11)%12));
    else action('Back',()=>{
      if(i===6){showBeliefReading('responseHalves',5);return}
@@ -1579,6 +1576,35 @@ function patternView(){
 }
 
 const virtueNames=['Love','Meekness','Humility','Patience','Hope','Joy','Principle','Courage','Faith','Diligence','Honesty','Reverence'];
+// Short readings follow the wheel clockwise. Adapted from the primary, complementary,
+// and tertiary virtues in the Virtue Wheel book and the published synonym blocks.
+const virtueProfiles=[
+ ['Love centers my attention on someone’s well-being and moves me to offer care.','When a neighbor is struggling, I ask what would help and offer something I can actually do.'],
+ ['Meekness helps me respond gently when I feel provoked or corrected. It gives me room to seek peace.','When someone speaks sharply, I can hear the concern and answer it without returning the sharpness.'],
+ ['Humility helps me recognize what I still have to learn and lets another person’s insight change my mind.','When a colleague points out a possible error, I check the figures and revise my conclusion if the evidence calls for it.'],
+ ['Patience gives people and processes the time they need. It can mean waiting quietly even when I want a result now.','When a child is learning a chore, I give them time to try before stepping in.'],
+ ['Hope lets me look for a good possibility while the outcome is still open.','When a plan falls through, I look for one realistic option that is still available and see what it would take to try it.'],
+ ['Joy helps me notice, welcome, and share what is good.','When a friend gets good news, I pause to celebrate with them and ask what it means to them.'],
+ ['Principle keeps me true to a fair standard when affection, convenience, or pressure could sway my judgment.','When a friend asks for special treatment, I use the same standard I would apply to anyone and explain it with care.'],
+ ['Courage puts conviction into action when speaking up or stepping forward could cost me something.','When credit goes to the wrong person, I speak up and name who did the work.'],
+ ['Faith draws on what I have come to trust and gives me confidence to act while the outcome is still uncertain.','I keep a commitment I have good reason to trust, even when I cannot yet see the result.'],
+ ['Diligence means returning to a responsibility until the work is done. It brings the steadiness of Faith and the clear-eyed attention of Honesty to problems that take repeated effort.','When a project falls behind, I identify what is still unfinished, take the next step, and check back until my part is complete.'],
+ ['Honesty helps me face what is true, communicate it plainly, and let it change my plans.','When I see I will miss a deadline, I tell the people who are depending on me what remains and when I can realistically finish.'],
+ ['Reverence gives people, places, and moments the care their importance deserves. It includes respect for what is sacred.','When someone tells me about a loss, I listen and give their story the time and attention it deserves.']
+];
+const letterReaders={Patience:'Greg',Hope:'Debbie',Diligence:'Glen'};
+function appendVirtueLetters(...indices){
+ for(const index of new Set(indices)){
+   const name=virtueNames[index];
+   const person=letterReaders[name];
+   if(!person)continue;
+   const link=document.createElement('a');
+   link.className='wheelLetter';
+   link.href='letters.html#'+name.toLowerCase();
+   link.textContent='Read '+person+'’s letter on '+name;
+   $('extra').append(link);
+ }
+}
 // Each entry describes one edge, from its position to its clockwise neighbor.
 const neighborExamples=[
  'When someone speaks harshly, Love asks what that person needs. Meekness draws on that love to answer gently.',
@@ -1606,6 +1632,7 @@ function comparisonView(i){
  });
  $('heading').textContent=virtueNames[i]+' and '+virtueNames[neighborIndex];
  $('caption').textContent=neighborExamples[edge];
+ appendVirtueLetters(i,neighborIndex);
  for(const n of [left,right])action('Compare with '+virtueNames[n],()=>selectNeighbor(n),mode==='full'?'Patterns and relationships':null,'neighbor');
  action('Virtue synonyms',enterWords,mode==='full'?'Patterns and relationships':null,'words');
  action('Back to '+virtueNames[i],()=>{mode='full';render()});
@@ -1628,11 +1655,12 @@ function wordsView(){
  const i=wordIndex;
  [...$('sectors').children].forEach((g,k)=>g.style.opacity=k===i?1:.35);
  $('heading').textContent=virtueNames[i]+' in other words';
- $('caption').textContent='Each colored band holds words associated with one virtue. Tap another virtue to explore its block.';
+ $('caption').textContent=virtueProfiles[i][0];
  const list=document.createElement('ul');list.className='wordBlock';
  list.style.setProperty('--band',positions[i][2]);
  for(const word of wordBlocks[i]){const li=document.createElement('li');li.textContent=word;list.append(li)}
  $('extra').append(list);
+ appendVirtueLetters(i);
  action('Previous block',()=>{wordIndex=(i+11)%12;render()});
  action('Next block',()=>{wordIndex=(i+1)%12;render()});
  action('Tints and shades',()=>enterShades('words'));
@@ -1680,6 +1708,7 @@ function shadesView(){
  'A shade of '+name+' mixes its color with black. What would being '+word.toLowerCase()+' ask of me if I attend to what is owed? '+justice,
  'A tint of '+name+' mixes its color with white. How might being '+word.toLowerCase()+' leave room for another person’s need? '+mercy][shadeStep];
  $('extra').append(text);
+ appendVirtueLetters(i);
  if(shadeStep<2){guideControls(()=>{shadeStep++;render()},()=>{shadeStep=2;render()});return}
  if(shadeStep>0)action('Previous',()=>{shadeStep--;render()});
  action('Previous virtue',()=>chooseShade(i-1));action('Next virtue',()=>chooseShade(i+1));
@@ -1811,7 +1840,7 @@ function layerText({layer,index,detail}){
  if(layer==='schema')return '“'+beliefs[index][1]+'” '+beliefs[index][2];
  if(layer==='vice')return vices[index].join(' / ')+' — '+beliefContrasts[index][1];
  if(layer==='hub')return attributes[detail]||({Knowledge:'Recognize what is true.',Wisdom:'Discern what is right to do.',Obedience:'Act on what you understand to be right.'})[detail]||'Choose a hub attribute below.';
- if(layer==='virtue')return beliefContrasts[index][0];
+ if(layer==='virtue')return virtueProfiles[index][0];
  return expressions[index][layer==='mercy'?3:2];
 }
 function sameLayerItem(a,b){return a&&b&&a.layer===b.layer&&a.index===b.index&&a.detail===b.detail}
@@ -2039,6 +2068,7 @@ function layerExplorer(i){
    heading.textContent=layerNames[item.layer]+' · '+layerTitle(item)+(locked?' 🔒':'');
    const visible=visibleLayers.has(item.layer)||expanded&&['mercy','justice'].includes(item.layer);
    paragraph.append(heading,locked&&!visible?' (hidden layer). ':'. ',layerText(item));
+   if(item.layer==='virtue')paragraph.append(' ',virtueProfiles[item.index][1]);
  };
  const comparing=layerAnchor&&layerSelection&&!sameLayerItem(layerAnchor,layerSelection);
  if(comparing){
@@ -2069,6 +2099,7 @@ function layerExplorer(i){
    paragraph.append(' ',question.textContent);
  }
  if(paragraph.hasChildNodes())readout.append(paragraph);
+ appendVirtueLetters(...[layerAnchor,layerSelection].filter(item=>item?.layer==='virtue').map(item=>item.index));
  if(layerSelection&&(layerSelection.layer!=='hub'||layerSelection.detail)&&!sameLayerItem(layerAnchor,layerSelection))action('Lock '+layerTitle(layerSelection),()=>{layerAnchor=layerSelection;lastLayerTap=null;render()});
  if(layerAnchor)action('Unlock '+layerTitle(layerAnchor),()=>{layerAnchor=null;lastLayerTap=null;render()});
  if(beliefFocus!==null)action('Show all slices',()=>{beliefFocus=null;lastLayerTap=null;render()});
@@ -2126,7 +2157,7 @@ function explorationView(i){
  const previous=(i+11)%12;
  const next=(i+1)%12;
  const [word,situation,justice,mercy]=expressions[i];
- const words=explorationWords[i]||[[word,situation]];
+ const words=explorationWords[i]||[[word,virtueProfiles[i][1]]];
  const lens=explorationLens;
  const locked=lockedVirtue===i;
  const comparing=typeof lens==='number'||lens==='complement';
@@ -2135,24 +2166,16 @@ function explorationView(i){
  const shade=lens==='Justice';
  const select=value=>exploreSlice(i,value);
  $('heading').textContent=(comparing?name+' and '+virtueNames[comparingIndex]:name)+(locked?' 🔒':'');
- $('caption').textContent=situation;
+ $('caption').textContent=virtueProfiles[i][0];
  const detail=document.createElement('p');
  detail.className='explorationDetail';
- if(lens==='complement'){
-   detail.textContent=i===4||i===10?'Hope asks what might still be possible after a disappointment. Honesty asks for the specific feedback that would show what you can do next.':i===0?'Love notices what people need. Principle helps me honor what I promised each neighbor.':i===3?'Patience gives the child time to learn. Diligence helps me keep teaching and return to the chore as often as needed.':'What does '+virtueNames[opposite]+' ask you to consider in the same situation?';
- }else if(comparing)detail.textContent=lens===previous||lens===next?neighborExamples[lens===previous?previous:i]:'What would '+virtueNames[lens]+' add to how you respond in this situation?';
- else if(tint||shade)detail.textContent=tint?mercy:justice;
- else if(lens)detail.textContent=words.find(([label])=>label===lens)?.[1]||'';
- else detail.textContent=locked?'Tap another slice to compare it with '+name+'.':'Explore a related word, or double-tap '+name+' to lock it.';
+ if(comparing){
+   detail.textContent=writtenIntersection({layer:'virtue',index:i},{layer:'virtue',index:comparingIndex})
+     ||virtueProfiles[comparingIndex][0]+' What could '+virtueNames[comparingIndex]+' add to how you practice '+name+'?';
+ }else if(tint||shade)detail.textContent=situation+' '+(tint?mercy:justice);
+ else detail.textContent=words.find(([label])=>label===lens)?.[1]||virtueProfiles[i][1];
  $('extra').append(detail);
- const letter=letterReaders[name];
- if(letter){
-   const link=document.createElement('a');
-   link.className='wheelLetter';
-   link.href='letters.html#'+name.toLowerCase();
-   link.textContent='Read '+letter+'’s letter on '+name;
-   $('extra').append(link);
- }
+ appendVirtueLetters(i,comparingIndex);
  [...$('sectors').children].forEach((group,k)=>group.style.opacity=k===i||comparing&&k===comparingIndex?1:.58);
  if(tint||shade){
    const color=positions[i][2];
@@ -2282,13 +2305,15 @@ function render(){
  if(mode==='intro'){
  if(phase===0)playPrimaryOpening();
  $('heading').textContent=titles[phase];$('caption').textContent=intro[phase];guideControls(()=>{if(phase<3){phase++;render()}else setMode('full')},()=>setMode('full'));return}
- $('heading').textContent=angle===null?'Explore the wheel':i===3?'Patience':i===9?'Diligence':positions[i][0];
- $('caption').textContent=angle===null?'Tap a virtue to explore its color.':i===3?'Patience gives things time to unfold.':i===9?'Diligence means continuing to do what a responsibility requires.':positions[i].slice(0,2).join(' · ');
+ $('heading').textContent=angle===null?'Explore the wheel':virtueNames[i];
+ $('caption').textContent=angle===null?'Tap a virtue to explore its color.':virtueProfiles[i][0];
  if(covered){
+ const detail=document.createElement('p');
+ detail.textContent=open?manuscriptPairs[i%6][0]:virtueProfiles[i][1];
+ $('extra').append(detail);
+ appendVirtueLetters(i,open?other:null);
  action('← Previous',()=>step(-1));action('Next →',()=>step(1));
- const question=i===3?'How does Diligence help Patience?':i===9?'How does Patience help Diligence?':'Explore the complement';
- action(open?'Close flap':question,toggle,null,'complement');
- if(open){const h=document.createElement('strong');h.textContent=i===3||i===9?question:'Across the wheel: '+positions[other].slice(0,2).join(' · ');$('extra').append(h);if(i===3||i===9){const p=document.createElement('p');p.textContent=i===3?'While I wait for something that takes time, Diligence helps me ask, “Is there a step I can take today?”':'As I keep working, Patience helps me recognize which results need time.';$('extra').append(p)}}
+ action(open?'Close flap':'Explore '+virtueNames[other],toggle,null,'complement');
  action('View full wheel',()=>setMode('full'))
  }else{action('Guided tour of the wheel',()=>{slide=0;setMode('tour')},null,'wheel');$('actions').lastElementChild.classList.add('tourStart');
  if(angle===null){action('Explore Love',()=>exploreSlice(0));action('Explore Patience',()=>exploreSlice(3));}
@@ -2314,7 +2339,6 @@ document.onkeydown=e=>{
    (mode==='vice'?advancePair:step)(e.key==='ArrowLeft'?-1:1);
  }
 };
-const letterReaders={Patience:'Greg',Hope:'Debbie',Diligence:'Glen'};
 const arrivalParams=new URLSearchParams(location.search);
 const requestedView=arrivalParams.get('view');
 if(requestedView==='tour'){activeTutorial=1;mode='tour';slide=0;}
