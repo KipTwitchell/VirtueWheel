@@ -949,7 +949,14 @@ let activeTutorial=0;
 let visitedSteps=[new Set(),new Set(),new Set()];
 try{
  const saved=JSON.parse(localStorage.getItem(progressCookie)||'{}');
- if(Array.isArray(saved.visited))visitedSteps=visitedSteps.map((_,index)=>new Set(saved.visited[index]||[]));
+ if(Array.isArray(saved.visited)){
+   visitedSteps=visitedSteps.map((_,index)=>new Set(saved.visited[index]||[]));
+   if(saved.schemaTourVersion!==2){
+     visitedSteps[2]=new Set([...visitedSteps[2]]
+       .filter(step=>step<=3||step>=17&&step<=45)
+       .map(step=>step<=3?step:step-13));
+   }
+ }
 }catch{}
 function readTutorialProgress(){
  const value=Number(document.cookie.match(/(?:^|;\s*)virtueWheelTutorials=(\d)/)?.[1]||0);
@@ -958,7 +965,7 @@ function readTutorialProgress(){
 }
 function saveTutorialProgress(){
  document.cookie=progressCookie+'='+completedLevel+'; Max-Age=31536000; Path=/VirtueWheel/; SameSite=Lax; Secure';
- try{localStorage.setItem(progressCookie,JSON.stringify({completed:completedLevel,visited:visitedSteps.map(set=>[...set])}))}catch{}
+ try{localStorage.setItem(progressCookie,JSON.stringify({completed:completedLevel,visited:visitedSteps.map(set=>[...set]),schemaTourVersion:2}))}catch{}
 }
 function startTutorial(level){
  if(level>completedLevel+1)return;
@@ -995,11 +1002,7 @@ function schemaTutorialSteps(){
    ['Innocence at birth',()=>{mode='schema';schemaIntro=true;render()}],
    ['What are shame beliefs?',go('belief',-1)]
  ];
- names.forEach((name,index)=>{
-   if(index===6)steps.push(['Childlike and mature beliefs',go('halves',5)]);
-   steps.push([name,go('belief',index)]);
- });
- steps.push(['The full Shame Schema',()=>{fullSchemaBackIndex=11;setMode('schemaTotal')}],['Follow the ring clockwise',orientBeliefs]);
+ steps.push(['The full Shame Schema',openFullSchema],['Follow the ring clockwise',orientBeliefs]);
  names.forEach((name,index)=>{
    if(index===6)steps.push(['Childlike and mature responses',go('responseHalves',5)]);
    steps.push([name+' · virtue and vice responses',()=>{mode='schema';schemaIntro=false;chooseBelief(index)}]);
@@ -1241,7 +1244,7 @@ function tourView(){
 
  action('Return to wheel',()=>setMode('full'));
 }
-let beliefReading,readingIndex,fullSchemaBackIndex,atoningBackIndex;
+let beliefReading,readingIndex,atoningBackIndex;
 const responseSection='Virtue and vice responses';
 function openAtoningBeliefs(){
  atoningBackIndex=mode==='orientation'?null:schemaIndex;
@@ -1249,10 +1252,9 @@ function openAtoningBeliefs(){
 }
 function schemaSlideCount(number,section='Shame Schema'){
  showTutorialSteps(number);
- tourCount(section+' · Slide '+number+' of '+(3*beliefs.length+9));
+ tourCount(section+' · Slide '+number+' of '+(schemaTutorialSteps().length+1));
 }
 function openFullSchema(){
- fullSchemaBackIndex=readingIndex;
  setMode('schemaTotal');
 }
 function showBeliefReading(pass,index){
@@ -1261,38 +1263,24 @@ function showBeliefReading(pass,index){
 function startBeliefRelationships(){
  mode='schema';chooseBelief(0);
 }
-function drawBeliefSequence(activeIndex){
+function drawBeliefSequence(){
  const scene=$('schemaScene');
  scene.replaceChildren();
  const arrowRadius=133;
  for(let i=0;i<beliefs.length-1;i++){
-   const start=point(arrowRadius,i*30+5);
-   const angle=(i+1)*30-5,end=point(arrowRadius,angle);
-   const active=i===activeIndex||i+1===activeIndex;
-   const color=active?'#255345':'#87988d';
-   shape('path',{d:'M'+start+' A133 133 0 0 1 '+end,fill:'none',stroke:color,
-     'stroke-width':active?3:1.8,'stroke-dasharray':i===5?'4 3':'none'},scene);
-   shape('path',{d:'M-7 -4 L1 0 L-7 4 Z',fill:color,
+   const start=point(arrowRadius,i*30+8),angle=(i+1)*30-8,end=point(arrowRadius,angle);
+   shape('path',{d:'M'+start+' A133 133 0 0 1 '+end,fill:'none',stroke:'#87988d',
+     'stroke-width':1.8,'stroke-dasharray':i===5?'4 3':'none'},scene);
+   shape('path',{d:'M-7 -4 L1 0 L-7 4 Z',fill:'#87988d',
      transform:'translate('+end+') rotate('+angle+')'},scene);
  }
  for(const [i,[name]] of beliefs.entries()){
-   const [x,y]=point(171,i*30),selected=i===activeIndex;
-   const group=shape('g',{role:'button',tabindex:0,'aria-label':name,'aria-pressed':String(selected)},scene);
-   shape('rect',{x:x-45,y:y-15,width:90,height:30,rx:8,fill:selected?'#255345':i<6?'#f6eadc':'#e6eeeb',
-     stroke:selected?'#255345':'#9caaa1'},group);
-   const label=tourLabel(group,x,y+5,name,14);
-   if(selected)label.setAttribute('fill','#fff');
-   group.onclick=()=>showBeliefReading('belief',i);
-   group.onkeydown=e=>{
-     if(e.key==='Enter'||e.key===' '){e.preventDefault();group.onclick()}
-   };
+   const [x,y]=point(171,i*30);
+   shape('rect',{x:x-45,y:y-15,width:90,height:30,rx:8,fill:i<6?'#f6eadc':'#e6eeeb',stroke:'#9caaa1'},scene);
+   tourLabel(scene,x,y+5,name,14);
  }
- if(activeIndex<0){
-   tourLabel(scene,220,210,'Childlike sequence',17);
-   tourLabel(scene,220,238,'Mature sequence',17);
- }else{
-   tourLabel(scene,220,225,activeIndex<6?'Childlike sequence':'Mature sequence',17);
- }
+ tourLabel(scene,220,210,'Childlike sequence',17);
+ tourLabel(scene,220,238,'Mature sequence',17);
 }
 let turnToNextBelief=false;
 function advanceWithBeliefTurn(advance){
@@ -1331,18 +1319,14 @@ function drawAtoningPair(index){
  if(turnToNextBelief)animateBeliefTurn(wedges,labels);
 }
 function shameHalvesView(){
- const responses=beliefReading==='responseHalves';
- if(responses){
-   const scene=$('schemaScene');scene.replaceChildren();schemaIndex=null;
-   drawBeliefRing(scene);
-   for(const node of scene.querySelectorAll('[tabindex]')){
-     node.removeAttribute('tabindex');node.removeAttribute('role');
-     node.onclick=null;node.onkeydown=null;node.style.pointerEvents='none';
-   }
- }else drawBeliefSequence(-1);
+ const scene=$('schemaScene');scene.replaceChildren();schemaIndex=null;
+ drawBeliefRing(scene);
+ for(const node of scene.querySelectorAll('[tabindex]')){
+   node.removeAttribute('tabindex');node.removeAttribute('role');
+   node.onclick=null;node.onkeydown=null;node.style.pointerEvents='none';
+ }
  $('heading').textContent='The two shame halves';
  $('caption').textContent='We begin in innocence and first encounter the childlike beliefs. As children, we may revisit and rework these beliefs many times. The mature half might be called a pride cycle because it starts with Privileged, the conviction that “I am right.”';
- const scene=$('schemaScene');
  const entries=[...scene.querySelectorAll('g')].filter(group=>group.hasAttribute('aria-pressed'));
  const marker=shape('circle',{r:5,fill:'#255345',stroke:'#fffdf9','stroke-width':2,'pointer-events':'none'},scene);
  const lines=shape('g',{'pointer-events':'none'},scene);
@@ -1362,59 +1346,45 @@ function shameHalvesView(){
    marker.setAttribute('display','none');
    title.textContent='Two halves';
  }else playWhileReading(Infinity,draw);
- if(responses){
-   schemaSlideCount(beliefs.length+13,responseSection);
-   const resume=index=>{mode='schema';chooseBelief(index)};
-   action('Back to Broken',()=>resume(5));
-   tutorialNext('Continue to Privileged',()=>advanceWithBeliefTurn(()=>resume(6)));
-   action('Return to Shame Schema',()=>resume(null));
- }else{
-   schemaSlideCount(10);
-   action('Back to Broken',()=>showBeliefReading('belief',5));
-   tutorialNext('Continue to Privileged',()=>showBeliefReading('belief',6));
- }
+ schemaSlideCount(12,responseSection);
+ const resume=index=>{mode='schema';chooseBelief(index)};
+ action('Back to Broken',()=>resume(5));
+ tutorialNext('Continue to Privileged',()=>advanceWithBeliefTurn(()=>resume(6)));
+ action('Return to Shame Schema',()=>resume(null));
 }
 function beliefReadingView(){
- const atoning=beliefReading==='atoning',i=readingIndex;
- const overview=i<0;
- const [name,belief,response,example]=beliefs[Math.max(0,i)];
- $('heading').textContent=overview?(atoning?'Atoning beliefs':'What are shame beliefs?'):name;
+ const i=readingIndex;
+ if(beliefReading!=='atoning'){
+   $('heading').textContent='What are shame beliefs?';
+   $('caption').textContent='A shame belief is a painful conclusion about ourselves. The ring shows the childlike and mature sequences. In the walkthrough, we’ll see each belief alongside a virtue and a vice response.';
+   drawBeliefSequence();
+   schemaSlideCount(3);
+   action('Back',()=>{mode='schema';schemaIntro=true;resumeIntroStage=3;render()});
+   tutorialNext('Continue to the full diagram',openFullSchema);
+   return;
+ }
+ const overview=i<0,[name,belief,response]=beliefs[Math.max(0,i)];
+ $('heading').textContent=overview?'Atoning beliefs':name;
  $('caption').textContent=overview
-   ? atoning
-     ? 'An atoning belief answers a painful thought. Look at the virtue in that slice and its complement across the wheel. Together they can guide a response that avoids the vice at either end.'
-     : 'A shame belief is a painful conclusion about ourselves. Follow the arrows through the childlike sequence and then the mature one.'
-   : atoning?'Instead of thinking “'+belief.replace(/\.$/,'')+'”, focus on this atoning belief.':'“'+belief+'”';
- if(atoning)drawAtoningPair(Math.max(0,i));
- else drawBeliefSequence(i);
- schemaSlideCount((atoning?2*beliefs.length+9:4)+i+(!atoning&&i>=6?1:0));
- if(!overview){
-   const note=document.createElement('p');
-   note.textContent=atoning?'“'+response+'”':example;
-   $('extra').append(note);
- }
- if(atoning&&overview){
-   const exampleNote=document.createElement('p');
-   exampleNote.textContent='For example, when I think “I am not good enough,” Love helps me accept care. Principle helps me ask what I can learn. I can seek support and take responsibility without grasping for approval or insisting that I am always right.';
-   $('extra').append(exampleNote);
- }
+   ? 'An atoning belief answers a painful thought. Look at the virtue in that slice and its complement across the wheel. Together they can guide a response that avoids the vice at either end.'
+   : 'Instead of thinking “'+belief.replace(/\.$/,'')+'”, focus on this atoning belief.';
+ drawAtoningPair(Math.max(0,i));
+ schemaSlideCount(beliefs.length+8+i);
+ const note=document.createElement('p');
+ note.textContent=overview
+   ? 'For example, when I think “I am not good enough,” Love helps me accept care. Principle helps me ask what I can learn. I can seek support and take responsibility without grasping for approval or insisting that I am always right.'
+   : '“'+response+'”';
+ $('extra').append(note);
  action('Back',()=>{
-   if(!atoning&&i===6){showBeliefReading('halves',5);return}
-   if(!overview){showBeliefReading(beliefReading,i-1);return}
-   if(atoning){
-     if(atoningBackIndex===null)orientBeliefs();
-     else {mode='schema';chooseBelief(atoningBackIndex)}
-     return;
-   }
-   mode='schema';schemaIntro=true;resumeIntroStage=3;render();
+   if(!overview){showBeliefReading('atoning',i-1);return}
+   if(atoningBackIndex===null)orientBeliefs();
+   else{mode='schema';chooseBelief(atoningBackIndex)}
  });
- if(!atoning&&i===5)tutorialNext('Explore the shame halves',()=>showBeliefReading('halves',5));
- else if(i<beliefs.length-1)tutorialNext(overview?(atoning?'Begin':'Explore beliefs'):'Next belief',()=>{
-   const advance=()=>showBeliefReading(beliefReading,i+1);
-   if(atoning&&i>=0)advanceWithBeliefTurn(advance);else advance();
+ if(i<beliefs.length-1)tutorialNext(overview?'Begin':'Next belief',()=>{
+   const advance=()=>showBeliefReading('atoning',i+1);
+   if(overview)advance();else advanceWithBeliefTurn(advance);
  });
- else if(atoning)tutorialNext('Next',()=>openWheelHelp(3));
- if(!atoning&&overview)action('Skip beliefs',openFullSchema);
- if(!atoning&&i===beliefs.length-1)tutorialNext('Continue to the full diagram',openFullSchema);
+ else tutorialNext('Next',()=>openWheelHelp(3));
  action(completedLevel<3?'Return to wheel':'Exit to the Agency Ring',()=>{mode='schema';chooseBelief(null)});
 }
 function schemaTotalView(){
@@ -1424,8 +1394,8 @@ function schemaTotalView(){
  $('heading').textContent='The full Shame Schema';
  $('caption').textContent='We begin in innocence on the white middle floor of agency. These beliefs are ours to accept or reject. If we take a shame belief as true, we may choose the vice on the outer rim. If we reject it, we can choose the virtue on the inner ring.';
  playAgencyIntro(scene,true);
- schemaSlideCount(beliefs.length+5);
- action('Back',()=>showBeliefReading('belief',fullSchemaBackIndex));
+ schemaSlideCount(4);
+ action('Back',()=>showBeliefReading('belief',-1));
  tutorialNext('Follow the ring clockwise',orientBeliefs);
 }
 function orientBeliefs(){
@@ -1436,7 +1406,7 @@ function orientationView(){
  const ring=shape('g',{inert:'','pointer-events':'none'},scene);
  drawBeliefRing(ring);
  for(const g of ring.querySelectorAll('[tabindex]'))g.removeAttribute('tabindex');
- schemaSlideCount(beliefs.length+6,responseSection);
+ schemaSlideCount(5,responseSection);
  $('heading').textContent='Follow the ring clockwise';
  $('caption').textContent='Find Love at twelve o’clock, beside Insufficient. One wedge clockwise is Rejected. The wheel turns to bring each belief to the top so you can compare how a virtue and a vice might respond.';
  const arrow=shape('g',{'aria-hidden':'true'},ring);
@@ -1487,12 +1457,13 @@ function schemaView(){
  const ring=turning?shape('g',{},scene):scene;
  drawBeliefRing(ring,guidedBeliefs&&chosen?schemaIndex:0);
  if(turning)animateBeliefTurn(ring);
- if(guidedBeliefs&&chosen)schemaSlideCount(beliefs.length+7+schemaIndex+(schemaIndex>=6?1:0),responseSection);
+ if(guidedBeliefs&&chosen)schemaSlideCount(6+schemaIndex+(schemaIndex>=6?1:0),responseSection);
  $('heading').textContent=chosen?beliefs[schemaIndex][0]:'The Agency Ring';
  $('caption').textContent=chosen?'“'+beliefs[schemaIndex][1]+'”':'The white circle is the middle floor seen from above. Choose a belief on the ring or begin the guided path.';
  if(chosen){
    const i=schemaIndex;
    const passage=(title,body)=>{const p=document.createElement('p'),b=document.createElement('strong');b.textContent=title+' ';p.append(b,body);$('extra').append(p)};
+   if(guidedBeliefs)passage('For example.',beliefs[i][3]);
    if(!guidedBeliefs)passage('Atoning belief','“'+beliefs[i][2]+'”');
    passage(positions[i].slice(0,2).join(' / ')+' — If I reject the belief.',beliefContrasts[i][0]);
    passage(vices[i].join(' / ')+' — If I take it as true.',beliefContrasts[i][1]);
@@ -2280,7 +2251,7 @@ function render(){
  if(mode==='patterns'){patternView();return}
  if(mode==='schemaTotal'){schemaTotalView();return}
  if(mode==='orientation'){orientationView();return}
- if(mode==='schemaText'){if(['halves','responseHalves'].includes(beliefReading))shameHalvesView();else beliefReadingView();return}
+ if(mode==='schemaText'){if(beliefReading==='responseHalves')shameHalvesView();else beliefReadingView();return}
  if(mode==='schema'){schemaView();return}
  if(mode==='vice'){viceView();return}
  if(mode==='hub'){
