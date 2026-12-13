@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Virtue Synonyms · The Virtue Wheel</title>
+  <style>
+    *{box-sizing:border-box}
+    [hidden]{display:none!important}
+    body{margin:0;background:#fbf8f1;color:#233c38;font:17px/1.5 system-ui,sans-serif}
+    main{max-width:900px;margin:auto;padding:clamp(16px,4vw,36px)}
+    h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.12}
+    h1{font-size:clamp(36px,7vw,56px);margin:.35em 0 .25em}
+    h2{font-size:clamp(26px,4.5vw,36px);margin:0 0 .4em}
+    header p{max-width:38rem}
+    a{color:#24453b;text-underline-offset:.2em}
+    a:focus-visible{outline:3px solid #233c38;outline-offset:3px}
+    .table{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(7px,1.5vw,14px);margin:1.25rem 0 1.75rem;scroll-margin-top:.8rem}
+    .pair{display:grid;gap:5px}
+    .cell{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:72px;padding:5px 2px;border:1px solid #9eaaa0;border-top:5px solid var(--swatch);border-radius:4px;background:#fffdf7;text-align:center;text-decoration:none}
+    .cell:hover,.cell[aria-current=true]{background:#e9eee6;border-color:#24453b;border-top-color:var(--swatch)}
+    .cell[aria-current=true]{box-shadow:inset 0 0 0 2px #24453b}
+    .symbol{font-size:clamp(22px,4vw,34px);font-weight:650;line-height:1.1}
+    .cell-name{font-size:.84rem}
+    .block{border-top:5px solid var(--swatch);background:#fffdf7;padding:clamp(14px,4vw,24px);scroll-margin-top:1rem}
+    .block h2:focus{outline:none}
+    .terms{display:flex;flex-wrap:wrap;gap:.45rem;padding:0;margin:0 0 1.2rem;list-style:none}
+    .terms li{padding:.3rem .65rem;background:#f0eee5;border-radius:4px}
+    .block p{max-width:38rem}
+    .links{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem}
+    .links a{display:inline-flex;align-items:center;min-height:44px}
+    footer{margin-top:1.8rem;border-top:1px solid #bdb8a9;padding-top:.85rem}
+    small{display:block;margin-top:.65rem;color:#52625a}
+    @media(max-width:640px){.table{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:12px}}
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <nav class="links" aria-label="Virtue Wheel resources"><a href="./">The Virtue Wheel</a><a href="letters.html">Virtue Letters</a></nav>
+      <h1>Periodic Table of Virtues</h1>
+      <p>Choose a tile to explore its synonyms and related words. Each vertical pair brings together two virtues from opposite sides of the Wheel.</p>
+    </header>
+    <nav id="table" class="table" tabindex="-1" aria-label="Virtues grouped in complementary pairs"></nav>
+    <section id="wordBlock" class="block" aria-labelledby="groupHeading" hidden>
+      <h2 id="groupHeading" tabindex="-1"></h2>
+      <ul id="terms" class="terms" aria-label="Synonyms and related words" role="list"></ul>
+      <p id="distinction"></p>
+      <nav class="links" aria-label="Explore this virtue">
+        <a id="complement" href="#table"></a>
+        <a id="onWheel" href="./"></a>
+        <a id="letter" href="letters.html" hidden></a>
+        <a href="#table">Back to the table</a>
+      </nav>
+    </section>
+    <noscript><p><a href="https://virtuewheel.com/character-trait-table/virtue-synonyms/">Read the original synonym groups</a>.</p></noscript>
+    <footer>
+      <a href="https://virtuewheel.com/character-trait-table/the-periodic-table-of-virtues/">Read about the periodic table analogy</a>
+      <small>© 2026 Kip M. Twitchell and Abby Twitchell Platt. All rights reserved.</small>
+    </footer>
+  </main>
+  <script src="virtue-words.js"></script>
+  <script>
+    const groups = [
+      ['Love','Lo','#ed192c','Kindness notices a need and responds with a small act of care. Compassion lets my understanding of someone’s difficulty shape the help I offer.'],
+      ['Meekness','Me','#ef4023','Gentleness describes the manner of my response. A peacemaker uses that gentleness to help people hear one another.'],
+      ['Humility','Hu','#f16c22','Being teachable means allowing what I learn to change my mind. Modesty keeps my view of my own contribution in proportion.'],
+      ['Patience','Pa','#f99b36','Waiting gives an effort time before I step in. Calm helps me stay steady while the outcome is still uncertain.','Greg'],
+      ['Hope','Ho','#f4ec19','Optimism expects that something good may happen. Creativity helps me imagine a possible route when the first one closes.','Debbie'],
+      ['Joy','Jo','#aecf36','Cheerfulness expresses gladness. Hospitality shares it by making room for someone else.'],
+      ['Principle','Pr','#229347','Someone exemplary gives others a standard they can learn from. Being blameless calls for care in how I carry out my own responsibility.'],
+      ['Courage','Co','#2a8678','Boldness helps me speak or act when it would be easier to hold back. Being honorable shapes how I use that boldness.'],
+      ['Faith','Fa','#3e4b9f','Confidence gives me grounds to take the first step. Loyalty shows in keeping faith with a person or commitment over time.'],
+      ['Diligence','Di','#422880','Being watchful helps me notice what still needs attention. Being responsible means taking ownership of my part and following through.','Glen'],
+      ['Honesty','Hn','#642166','Truthfulness keeps my account faithful to what happened. Studiousness helps me find out what happened before I give that account.'],
+      ['Reverence','Re','#be4296','Being solemn gives a serious moment the attention it deserves. Being prayerful can turn that attention toward God.']
+    ];
+    const table = document.getElementById('table');
+    const block = document.getElementById('wordBlock');
+    const heading = document.getElementById('groupHeading');
+    const terms = document.getElementById('terms');
+    const distinction = document.getElementById('distinction');
+    const complement = document.getElementById('complement');
+    const onWheel = document.getElementById('onWheel');
+    const letter = document.getElementById('letter');
+    const cells = [];
+    const slugs = groups.map(([name]) => name.toLowerCase());
+
+    function showGroup(index, moveFocus = false) {
+      const [name, , color, example, author] = groups[index];
+      const opposite = (index + 6) % groups.length;
+      block.hidden = false;
+      block.style.setProperty('--swatch', color);
+      cells.forEach((cell, i) => {
+        if (i === index) cell.setAttribute('aria-current', 'true');
+        else cell.removeAttribute('aria-current');
+      });
+      heading.textContent = name;
+      terms.replaceChildren(...wordBlocks[index].map(word => {
+        const term = document.createElement('li');
+        term.textContent = word;
+        return term;
+      }));
+      distinction.textContent = example;
+      complement.href = '#' + slugs[opposite];
+      complement.textContent = 'Complement · ' + groups[opposite][0];
+      onWheel.href = './?virtue=' + encodeURIComponent(name);
+      onWheel.textContent = 'See ' + name + ' on the Wheel';
+      letter.hidden = !author;
+      if (author) {
+        letter.href = 'letters.html#' + slugs[index];
+        letter.textContent = 'Read ' + author + '’s letter';
+      }
+      if (moveFocus) heading.focus();
+    }
+
+    for (let left = 0; left < 6; left++) {
+      const pair = document.createElement('div');
+      pair.className = 'pair';
+      for (const index of [left, left + 6]) {
+        const [name, symbol, color] = groups[index];
+        const cell = document.createElement('a');
+        cell.className = 'cell';
+        cell.href = '#' + slugs[index];
+        cell.style.setProperty('--swatch', color);
+        const mark = document.createElement('span');
+        mark.className = 'symbol';
+        mark.setAttribute('aria-hidden', 'true');
+        mark.textContent = symbol;
+        const label = document.createElement('span');
+        label.className = 'cell-name';
+        label.textContent = name;
+        cell.append(mark, label);
+        pair.append(cell);
+        cells[index] = cell;
+      }
+      table.append(pair);
+    }
+
+    function showFromHash(moveFocus) {
+      const index = slugs.indexOf(location.hash.slice(1));
+      if (index >= 0) showGroup(index, moveFocus);
+    }
+    window.addEventListener('hashchange', () => showFromHash(true));
+    table.addEventListener('click', event => {
+      if (event.target.closest('a')?.hash === location.hash) showFromHash(true);
+    });
+    showFromHash(false);
+  </script>
+</body>
+</html>
