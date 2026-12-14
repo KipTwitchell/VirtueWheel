@@ -32,7 +32,7 @@
     footer{margin-top:1.8rem;border-top:1px solid #bdb8a9;padding-top:.85rem}
     small{display:block;margin-top:.65rem;color:#52625a}
     @media(max-width:640px){.table{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:12px}}
-  </style>
+   .term-button,.word-action{font:inherit;color:inherit;background:#fffdf7;border:1px solid #9eaaa0;border-radius:5px;padding:.55rem .7rem;min-height:44px;cursor:pointer}.term-button[aria-pressed=true]{background:#dce8dc;border:2px solid #24453b}.terms li{padding:0;background:none}.tile-icon{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.word-detail{border-top:1px solid #bdb8a9;margin-top:1rem;padding-top:1rem}.word-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px}.word-card{min-width:0;overflow-wrap:anywhere;border:1px solid #bdb8a9;padding:12px;border-radius:5px}.word-card h3{margin:0}.word-card dt{font-weight:bold;margin-top:.7rem}.word-card dd{margin:0}.mini-wheel{width:150px;max-width:100%;display:block;margin:.5rem auto}.word-action{margin:.3rem .3rem .3rem 0}.compare-note{font-size:.9rem}.word-search{font:inherit;width:100%;max-width:32rem;padding:.65rem;border:1px solid #9eaaa0;border-radius:5px}.search-results{display:flex;flex-wrap:wrap;gap:6px;margin:.5rem 0} </style>
 </head>
 <body>
   <main>
@@ -41,7 +41,7 @@
       <h1>Periodic Table of Virtues</h1>
       <p>Choose a tile to explore its synonyms and related words. Each vertical pair brings together two virtues from opposite sides of the Wheel.</p>
     </header>
-    <nav id="table" class="table" tabindex="-1" aria-label="Virtues grouped in complementary pairs"></nav>
+    <label for="wordSearch">Find a virtue word</label><br><input id="wordSearch" class="word-search" type="search" placeholder="Search all related words"><div id="searchResults" class="search-results"></div><nav id="table" class="table" tabindex="-1" aria-label="Virtues grouped in complementary pairs"></nav>
     <section id="wordBlock" class="block" aria-labelledby="groupHeading" hidden>
       <h2 id="groupHeading" tabindex="-1"></h2>
       <ul id="terms" class="terms" aria-label="Synonyms and related words" role="list"></ul>
@@ -53,7 +53,7 @@
         <a href="#table">Back to the table</a>
       </nav>
     </section>
-    <noscript><p><a href="https://virtuewheel.com/character-trait-table/virtue-synonyms/">Read the original synonym groups</a>.</p></noscript>
+    <section id="wordDetail" class="word-detail" hidden aria-live="polite"><h2>Explore and compare words</h2><p id="lockStatus"></p><button id="lockWord" class="word-action" type="button">Lock word for comparison</button><button id="clearLock" class="word-action" type="button" hidden>Clear comparison</button><div id="wordCards" class="word-grid"></div><p id="compareNote" class="compare-note"></p><small>Definitions and secondary associations are provisional editorial interpretations, not measured virtue scores.</small></section><noscript><p><a href="https://virtuewheel.com/character-trait-table/virtue-synonyms/">Read the original synonym groups</a>.</p></noscript>
     <footer>
       <a href="https://virtuewheel.com/character-trait-table/the-periodic-table-of-virtues/">Read about the periodic table analogy</a>
       <small>© 2026 Kip M. Twitchell and Abby Twitchell Platt. All rights reserved.</small>
@@ -74,6 +74,22 @@
       ['Diligence','Di','#422880','Being watchful helps me notice what still needs attention. Being responsible means taking ownership of my part and following through.','Glen'],
       ['Honesty','Hn','#642166','Truthfulness keeps my account faithful to what happened. Studiousness helps me find out what happened before I give that account.'],
       ['Reverence','Re','#be4296','Being solemn gives a serious moment the attention it deserves. Being prayerful can turn that attention toward God.']
+    ];
+    const definitions = [["Responding warmly to another’s need","Showing consideration through manners","Providing useful assistance","Seeking another’s good through love","Intending and promoting another’s welfare","Recognizing suffering and responding with care","Giving freely of time or resources"],["Responding without harshness or domination","Using a considerate manner","Helping people resolve conflict","Being open to healing in sorrow","Acknowledging wrong with sincere remorse","Enduring unjust treatment without retaliation","Bearing hardship without becoming harsh","Fulfilling an obligation willingly","Releasing resentment while allowing accountability","Holding a modest view of oneself","Receiving correction and learning from it","Responding with restraint"],["Recognizing limitations and remaining teachable","Recognizing spiritual need","Being willing to learn and change","Avoiding exaggerated claims of importance","Recognizing another’s dignity","Yielding appropriately without surrendering agency","Being ready to receive or act"],["Allowing necessary time","Seeking peaceful relations","Appreciating what is presently sufficient","Bearing prolonged difficulty with restraint","Making room for silence","Allowing renewal and rest","Remaining steady under pressure","Avoiding unnecessary ornament or complication","Choosing what is essential","Refraining from hurried action","Allowing an outcome time to develop"],["Looking toward a worthwhile possibility","Accepting a possibility or promise as credible","Relying on another with appropriate grounds","Attending to constructive possibilities","Imagining new approaches","Expecting favorable possibilities without certainty"],["Expressing gladness openly","Offering approachable companionship","Experiencing and sharing gladness","Welcoming others into one’s space","Taking pleasure in a good event","Experiencing well-being or satisfaction","Expressing lively good humor","Treating others with social consideration","Giving wholesome delight","Making an encounter agreeable"],["Maintaining cleanliness or moral care","Using resources without waste","Acting consistently with moral commitments","Honoring sexual boundaries and commitments","Taking care not to incur rightful blame","Avoiding unnecessary harm","Being free of wrongdoing in a given matter","Preserving moral integrity","Recognizing or expressing beauty","Receiving a responsibility or distinction","Providing a model worth following","Seeking morally worthwhile outcomes","Maintaining freedom from moral stain","Living in a manner consistent with a worthy trust","Expressing fitting beauty or grace","Promoting healthy and constructive living"],["Facing danger or difficulty despite fear","Acting for what is right despite risk","Having capacity to withstand or act","Remaining faithful to what is right","Speaking or acting without undue hesitation","Acting with integrity and respect","Exercising substantial capacity for good","Acting with elevated moral purpose","Serving one’s country responsibly","Showing determined courage in difficulty","Maintaining composure and dignity","Using substantial influence responsibly","Remaining firm in sound commitments"],["Maintaining allegiance through difficulty","Keeping faith with commitments","Giving sustained affection or commitment","Holding a sound position under pressure","Remaining consistent despite obstacles","Acting together toward a shared purpose","Trusting one’s capacity or grounds for action","Continuing through hardship","Remaining reliable over time","Taking initiative rather than remaining passive","Being someone others can rely upon","Remaining firm against improper pressure","Participating meaningfully","Maintaining consistency over time"],["Giving sustained attention to responsibilities","Applying substantial effort","Working productively and steadily","Taking ownership of obligations","Remaining alert to risks or needs","Binding oneself to a worthwhile undertaking","Giving sustained effort to a purpose","Acting with intense sincere devotion","Continuing despite difficulty","Regulating impulses in service of a purpose","Noticing what requires attention","Applying sincere and serious effort"],["Meriting reliance through truthful conduct","Facing and communicating reality","Seeking accurate comprehension","Representing facts faithfully","Making a case credible through evidence","Building understanding or moral insight","Helping others consider a reasoned case","Learning through careful study"],["Treating God and sacred things with respect","Acknowledging a benefit received","Turning attention toward God in prayer","Recognizing and valuing gifts","Expressing genuine intentions","Giving serious matters appropriate weight","Expressing devotion to God"]];
+    const secondary = [[1,11,9,6,6,1,6],[2,0,7,11,2,7,3,9,0,2,2,3],[10,11,10,6,11,1,8],[9,1,5,7,1,5,1,6,6,1,9],[10,8,8,5,9,10],[4,0,11,0,4,4,0,1,11,1],[11,9,0,11,10,0,2,11,5,8,7,0,10,9,5,0],[8,6,9,10,1,6,9,0,6,8,11,6,8],[0,6,11,7,9,0,2,3,9,7,9,7,9,3],[3,8,8,6,10,8,8,11,3,6,10,11],[8,4,2,6,7,11,1,9],[6,5,8,0,10,3,8]];
+    const iconPaths = [
+    'M12 21S2 15 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 7-10 13-10 13Z',
+    'M2 15l7-3 2-8 5 7 6-2-4 6-6 4-6-1Z',
+    'M8 5a4 4 0 1 0 8 0 4 4 0 0 0-8 0M4 21v-4l8-5 8 5v4',
+    'M5 2h14M5 22h14M7 2v5l5 5-5 5v5M17 2v5l-5 5 5 5v5',
+    'M2 19h20M5 16a7 7 0 0 1 14 0M12 2v4M3 7l3 3M21 7l-3 3',
+    'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10M12 1v3M12 20v3M1 12h3M20 12h3M4 4l2 2M18 18l2 2M20 4l-2 2M6 18l-2 2',
+    'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20M16 8l-2 6-6 2 2-6Z',
+    'M12 2l9 4v6c0 5-9 10-9 10S3 17 3 12V6Z',
+    'M12 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4M12 6v15M7 10h10M2 14c0 9 20 9 20 0M2 14l3 2M22 14l-3 2',
+    'M3 21l11-11M10 5l4-3 8 8-3 4Z',
+    'M12 2L2 20h20ZM12 2v18M2 20l10-7 10 7',
+    'M12 21L4 13l2-5 4 5V3q2-2 2 1v17M12 21l8-8-2-5-4 5V3q-2-2-2 1'
     ];
     const table = document.getElementById('table');
     const block = document.getElementById('wordBlock');
@@ -98,10 +114,10 @@
       heading.textContent = name;
       terms.replaceChildren(...wordBlocks[index].map(word => {
         const term = document.createElement('li');
-        term.textContent = word;
+        const b=document.createElement('button'); b.type='button'; b.className='term-button'; b.textContent=word; b.setAttribute('aria-pressed','false'); b.onclick=()=>selectWord(index,wordBlocks[index].indexOf(word)); term.append(b);
         return term;
       }));
-      distinction.textContent = example;
+      distinction.textContent = example; refreshSelection();
       complement.href = '#' + slugs[opposite];
       complement.textContent = 'Complement · ' + groups[opposite][0];
       onWheel.href = './?virtue=' + encodeURIComponent(name);
@@ -130,7 +146,7 @@
         const label = document.createElement('span');
         label.className = 'cell-name';
         label.textContent = name;
-        cell.append(mark, label);
+        const icon=document.createElementNS('http://www.w3.org/2000/svg','svg'); icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('class','tile-icon');icon.setAttribute('aria-hidden','true');const path=document.createElementNS(icon.namespaceURI,'path');path.setAttribute('d',iconPaths[index]);icon.append(path);cell.append(icon,mark,label);
         pair.append(cell);
         cells[index] = cell;
       }
@@ -145,6 +161,20 @@
     table.addEventListener('click', event => {
       if (event.target.closest('a')?.hash === location.hash) showFromHash(true);
     });
+    let selected=null, locked=null;
+    const detail=document.getElementById('wordDetail'), cards=document.getElementById('wordCards'), lockButton=document.getElementById('lockWord'), clearButton=document.getElementById('clearLock');
+    function equal(a,b){return a&&b&&a.g===b.g&&a.w===b.w}
+    function wordName(a){return wordBlocks[a.g][a.w]}
+    function refreshSelection(){for(const b of terms.querySelectorAll('button'))b.setAttribute('aria-pressed',String(!!selected&&heading.textContent===groups[selected.g][0]&&b.textContent===wordName(selected)))}
+    function selectWord(g,w){selected={g,w};refreshSelection();renderWords();detail.scrollIntoView({block:'nearest'});}
+    function miniWheel(a){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 160 160');svg.setAttribute('class','mini-wheel');svg.setAttribute('role','img');svg.setAttribute('aria-label','Primary '+groups[a.g][0]+', secondary '+groups[secondary[a.g][a.w]][0]);for(let i=0;i<12;i++){let t=(i*30-105)*Math.PI/180,u=t+Math.PI/6;const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d','M80 80 L'+(80+72*Math.cos(t))+' '+(80+72*Math.sin(t))+' A72 72 0 0 1 '+(80+72*Math.cos(u))+' '+(80+72*Math.sin(u))+' Z');p.setAttribute('fill',groups[i][2]);p.setAttribute('opacity',i===a.g?'1':i===secondary[a.g][a.w]?'.65':'.13');p.setAttribute('stroke','#fffdf7');svg.append(p);}return svg;}
+    const mercy=['Offer care without demanding repayment','Allow room for correction','Give another room to learn','Allow extra time when needed','Offer another opportunity','Welcome someone who feels excluded','Allow repair after a mistake','Give someone a gracious way to respond','Allow trust to rebuild gradually','Share the load when needed','Tell difficult truths with consideration','Recognize sincere effort'];
+    const justice=['Respect the needs and agency of everyone involved','Hear each person fairly','Acknowledge what others contribute','Honor agreed responsibilities and timing','Distinguish possibilities from promises','Give others their due','Apply the same standard fairly','Use influence to defend what is fair','Keep commitments','Complete your agreed share','Represent the facts accurately','Give important matters their due'];
+    function makeCard(a){const card=document.createElement('article');card.className='word-card';const h=document.createElement('h3');h.textContent=wordName(a);card.append(h,miniWheel(a));const dl=document.createElement('dl');const fields=[['Meaning',definitions[a.g][a.w]],['Primary virtue',groups[a.g][0]],['Secondary association',groups[secondary[a.g][a.w]][0]],['In practice','Look for a concrete opportunity for '+definitions[a.g][a.w].charAt(0).toLowerCase()+definitions[a.g][a.w].slice(1)+'.'],['Mercy lens',mercy[a.g]],['Justice lens',justice[a.g]]];for(const [k,v] of fields){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;dl.append(dt,dd);}card.append(dl);return card;}
+    function renderWords(){detail.hidden=false;const compare=locked&&!equal(locked,selected);cards.replaceChildren(...(compare?[makeCard(locked),makeCard(selected)]:[makeCard(selected)]));document.getElementById('lockStatus').textContent=locked?'Locked: '+wordName(locked)+' — choose any other word, including from another family.':'Select a word to explore it, then lock it to compare.';lockButton.textContent=locked?'Lock current word instead':'Lock word for comparison';clearButton.hidden=!locked;document.getElementById('compareNote').textContent=compare?(locked.g===selected.g?'Both words express '+groups[selected.g][0]+', but their meanings emphasize different aspects.':'These words belong to different primary families: '+groups[locked.g][0]+' and '+groups[selected.g][0]+'.')+' Compare their definitions and secondary associations above.':'';}
+    lockButton.onclick=()=>{locked={...selected};renderWords()};clearButton.onclick=()=>{locked=null;renderWords()};
+    document.getElementById('wordSearch').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase(), out=document.getElementById('searchResults');out.replaceChildren();if(!q)return;wordBlocks.forEach((words,g)=>words.forEach((word,w)=>{if(!word.toLowerCase().includes(q))return;const b=document.createElement('button');b.type='button';b.className='term-button';b.textContent=word+' · '+groups[g][0];b.onclick=()=>{location.hash=slugs[g];showGroup(g);selectWord(g,w)};out.append(b)}));if(!out.children.length)out.textContent='No matching words.';});
+    if(definitions.some((d,i)=>d.length!==wordBlocks[i].length||secondary[i].length!==d.length))throw new Error('Word data mismatch');
     showFromHash(false);
   </script>
 </body>
