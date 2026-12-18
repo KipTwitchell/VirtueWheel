@@ -1,4 +1,4 @@
-# Virtue Wheel guided self-assessment
+# Use the Virtues
 
 Use the attached Virtue Wheel reference to help me learn the framework and apply it to one situation from my life. If I did not attach it, use the Wheel reference included below. If you can open links, you may use https://kiptwitchell.github.io/VirtueWheel/assessment-guide.md and the linked graphics. Be clear about what you can access. Ask one question at a time. Let me pause or skip ahead. Avoid scores, diagnoses, and judgments of character.
 

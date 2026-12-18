@@ -1,6 +1,6 @@
 # Virtue Wheel reference for AI-assisted learning
 
-Attach this file to an AI chat and use [the assessment prompt](assessment-prompt.md). The [Virtue Wheel site](https://kiptwitchell.github.io/VirtueWheel/) contains the animations and interactive diagrams. This reference puts the tutorial text, examples, wheel relationships, and graphic links in one place.
+Attach this file to an AI chat and use [the conversation prompt](assessment-prompt.md). The [Virtue Wheel site](https://kiptwitchell.github.io/VirtueWheel/) contains the animations and interactive diagrams. This reference puts the tutorial text, examples, wheel relationships, and graphic links in one place.
 
 ## How to read the wheel
 

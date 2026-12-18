@@ -2,6 +2,12 @@
 
 ## Start here
 
+[Explore the Virtues](./index.html) · [Assess My Virtues](./assess.html) · [Use the Virtues](./self-assessment.html)
+
+The assessment is an exploratory 90-day reflection. Its optional local snapshots stay in the current browser. The page explains the scoring and exclusions under “How to read this wheel.” To try a fictional set of answers, select “See an example wheel” before starting.
+
+## Using the conversation guide
+
 1. Open [the Virtue Wheel](https://kiptwitchell.github.io/VirtueWheel/) to watch the Virtue Wheel, Vice Wheel, and Shame Schema tutorials or explore the unlocked wheel.
 2. Attach [assessment-guide.md](assessment-guide.md) to a new chat with your preferred AI. It includes the tutorial text, a reference for all twelve slices, examples, and links to the graphics.
 3. Paste [assessment-prompt.md](assessment-prompt.md) into the chat. The AI will introduce the framework, check your understanding with an example, and help you apply it to one situation from your life.
