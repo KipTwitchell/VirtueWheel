@@ -1,3 +1,4 @@
+# © 2010–2026 Kip M. Twitchell and Abby Twitchell Platt. All rights reserved. See ../LICENSE.md.
 """Run from the repository root. All responses are synthetic."""
 from pathlib import Path
 import os, threading, io, json
@@ -13,9 +14,16 @@ server=ThreadingHTTPServer(('127.0.0.1',0),Quiet)
 threading.Thread(target=server.serve_forever,daemon=True).start()
 base=f'http://127.0.0.1:{server.server_port}/'
 names='Love Meekness Humility Patience Hope Joy Principle Courage Faith Diligence Honesty Reverence'.split()
+notice='© 2010–2026 Kip M. Twitchell and Abby Twitchell Platt. All rights reserved.'
+for filename in ['LICENSE.md','permissions.html','README.md','index.html','assess.html','letters.html','synonyms.html','self-assessment.html','simplicity.html','assessment-guide.md','assessment-prompt.md','content/wheel.js','reflection-items.js','reflection.js','virtue-words.js']:
+ assert notice in Path(filename).read_text(), filename+' missing copyright notice'
+for filename in ['index.html','assess.html','letters.html','synonyms.html','self-assessment.html']:
+ assert 'href="permissions.html"' in Path(filename).read_text(), filename+' missing permissions link'
 for name in names:
  for relation in ['complement','vice','schema']:
-  assert ElementTree.parse('graphics/'+name.lower()+'-'+relation+'.svg').getroot().tag.endswith('svg')
+  graphic=ElementTree.parse('graphics/'+name.lower()+'-'+relation+'.svg').getroot()
+  assert graphic.tag.endswith('svg')
+  assert notice in graphic.find('{http://www.w3.org/2000/svg}metadata').text
 out=Path('screenshots')
 out.mkdir(exist_ok=True)
 baseline=Path('tests/visual.json')
@@ -78,6 +86,13 @@ with sync_playwright() as p:
   assert t.evaluate("wordBlocks.every((row,i)=>row.every((w,j)=>definitions[i][j] && Number.isInteger(secondary[i][j])))")
   t.evaluate('selectWord(9,0);selectWord(9,1)')
   assert t.evaluate('selectedWords.length===2')
+  t.goto(base+'permissions.html')
+  assert notice in t.locator('body').inner_text()
+  assert 'This repository is not licensed as open-source software.' in t.locator('body').inner_text()
+  for paragraph in Path('LICENSE.md').read_text().strip().split('\n\n'):
+   assert paragraph.removeprefix('## ').removeprefix('# ') in t.locator('main').inner_text(), 'HTML permissions differ from LICENSE.md'
+  assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  t.screenshot(path=out/f'permissions-{w}.png',animations='disabled',full_page=True)
   t.goto(base+'self-assessment.html?virtue=Hope')
   prompt=t.locator('#prompt').input_value()
   assert 'Hope slice' in prompt and 'graphics/' in prompt and all(n in prompt for n in names)

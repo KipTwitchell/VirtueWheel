@@ -39,6 +39,10 @@ Review screenshots in screenshots/ or download wheel-review from the Actions run
 | Use the Virtues | self-assessment.html, assessment-guide.md, assessment-prompt.md | Prompt and graphic inventory. Test clipboard fallback and review prompts against current teachings |
 | Compatibility | simplicity.html, graphics/ | 36 parseable SVGs. Check links from older material and exports |
 
+## Copyright and permissions
+
+The controlling repository notice is [LICENSE.md](../LICENSE.md): © 2010–2026 Kip M. Twitchell and Abby Twitchell Platt. All rights reserved. The original project content and source code are not offered under an open-source license. Public GitHub access is subject to GitHub’s terms; the visitor-facing policy permits personal noncommercial study, including use of the provided conversation guide and graphics with AI. Preserve item-specific dates and third-party attributions. Review copyright ownership/licensing before adding material; record source and rights status in the conversion register or editorial review notes. Do not claim ownership of third-party content. Copyright does not reserve general concepts, facts, or other non-copyrightable material. The standard Developer Certificate of Origin (DCO) assumes an open-source license and is not the contribution policy for this proprietary project. Retain required Wheel regression and other branch protections; verify contributions' rights with the owners before merge.
+
 ## Content conversion
 
 The public sitemap at https://virtuewheel.com/sitemap.xml supplied 498 unique URLs on 2026-12-19. Collection guesses and destinations are provisional. The register does not enumerate all attachments, unpublished posts or private sources. Reconcile a WordPress export and media inventory before cutover. Keep a private register for manuscript revisions, letters, journal sources and permissions. Track the book, slide decks, scripture essays, interactive Gospel harmony proposal, AI materials and Shame Schema prototype separately from page counts. Use public-safe identifiers only.

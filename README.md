@@ -1,6 +1,6 @@
 # Virtue Wheel learning package
 
-[Development and release guide](docs/operations.md) · [Conversion register](docs/conversion.csv)
+[Development and release guide](docs/operations.md) · [Conversion register](docs/conversion.csv) · [Copyright and permissions](LICENSE.md)
 
 ## Start here
 
@@ -17,4 +17,4 @@ The assessment is an exploratory 90-day reflection. Its optional local snapshots
 
 The interactive pages and their built-in tutorial animations are included in this package. For tutorial unlocks and saved progress, use the published site.
 
-© 2026 Kip M. Twitchell and Abby Twitchell Platt. All rights reserved.
+© 2010–2026 Kip M. Twitchell and Abby Twitchell Platt. All rights reserved. [Permissions](LICENSE.md).

@@ -1,3 +1,4 @@
+// © 2010–2026 Kip M. Twitchell and Abby Twitchell Platt. All rights reserved. See LICENSE.md.
 'use strict'
 const app=document.querySelector('#app'), notice=document.querySelector('#notice')
 const names=virtueNames, opposite=i=>(i+6)%12, pair=i=>names[i%6]+' & '+names[i%6+6]

@@ -84,3 +84,5 @@ Looking at Honesty and Hope across the Wheel, what do you know about the proposa
 
 ![Honesty and Hope across the Virtue Wheel](https://kiptwitchell.github.io/VirtueWheel/graphics/honesty-complement.svg)
 [Explore Honesty and Hope on the Wheel](https://kiptwitchell.github.io/VirtueWheel/?virtue=Honesty&compare=complement)
+
+© 2010–2026 Kip M. Twitchell and Abby Twitchell Platt. All rights reserved. [Permissions](https://kiptwitchell.github.io/VirtueWheel/permissions.html).

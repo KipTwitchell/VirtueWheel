@@ -1,3 +1,4 @@
+// © 2010–2026 Kip M. Twitchell and Abby Twitchell Platt. All rights reserved. See LICENSE.md.
 // Each row follows clockwise order. Pair rows start with the first six slices.
 const practices = [
 'Kind|I made time for someone who seemed left out.|Courteous|I listened without interrupting when I disagreed.|Helpful|I asked what would help before stepping in.|Compassionate|I stayed with someone in distress when I could not fix the problem.|Generous|I shared something of mine to meet a need.',
