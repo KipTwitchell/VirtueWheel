@@ -24,7 +24,11 @@ actual={}
 def capture(t,name):
  assert t.evaluate('document.documentElement.scrollWidth<=innerWidth'),name
  t.wait_for_timeout(700)
+ if name.startswith(("assess","results")):
+  t.screenshot(path=out/(name+"-native.png"),animations="disabled")
+  style=t.add_style_tag(content="body, body * {font-family: DejaVu Sans !important}")
  raw=t.screenshot(path=out/(name+'.png'),animations='disabled')
+ if name.startswith(("assess","results")): style.evaluate("e=>e.remove()")
  pixels=Image.open(io.BytesIO(raw)).convert('RGB').resize((36,48))
  actual[name]=pixels.tobytes().hex()
 

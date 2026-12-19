@@ -24,7 +24,7 @@ From a clean checkout with Python 3.12, run the following.
 
 The suite uses its own loopback server. CHROME can override the local executable. The test build in dist includes only listed visitor assets and a build ID. For private review deploy that folder as a static snapshot. Never use the test banner build as the public release. The production site remains buildless.
 
-Review screenshots in screenshots/ or download wheel-review from the Actions run. Coarse RGB comparisons tolerate font differences. Review text, overlays and animation timing separately on a physical iPhone, including lock, Help, rotating through beliefs, skip and back controls. Only regenerate visual.json with UPDATE_VISUAL=1 python tests/check.py after reviewing intended changes and recording the reason in the PR.
+Review screenshots in screenshots/ or download wheel-review from the Actions run. For assessments compare a fixed DejaVu Sans rendering and also inspect the native captures. Coarse RGB comparisons tolerate minor rendering differences. Review text, overlays and animation timing separately on a physical iPhone, including lock, Help, rotating through beliefs, skip and back controls. Only regenerate visual.json with UPDATE_VISUAL=1 python tests/check.py after reviewing intended changes and recording the reason in the PR.
 
 ## Feature inventory and coverage
 
