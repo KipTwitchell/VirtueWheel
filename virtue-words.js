@@ -1,3 +1,4 @@
+// © 2010–2026 Kip M. Twitchell and Abby Twitchell Platt. All rights reserved. See LICENSE.md.
 // Synonym blocks in clockwise Virtue Wheel order.
 const wordBlocks=[
  'Kind|Courteous|Helpful|Loving/Charitable|Benevolent|Compassionate|Generous',

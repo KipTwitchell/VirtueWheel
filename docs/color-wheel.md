@@ -12,4 +12,4 @@ What if we could arrange virtues in the same way? Which three would you start wi
 
 Use the existing color animation. Compare the original illustration, the primary-to-secondary sequence and the transition to questions. Keep justice and mercy for the later lesson. Confirm wording and the original page’s next link before integration. Preserve the source URL until a tested redirect is approved.
 
-© 2026 Kip M. Twitchell and Abby Twitchell Platt. All rights reserved.
+© 2010–2026 Kip M. Twitchell and Abby Twitchell Platt. All rights reserved. [Permissions](../LICENSE.md).

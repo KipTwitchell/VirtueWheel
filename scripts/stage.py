@@ -1,3 +1,4 @@
+# © 2010–2026 Kip M. Twitchell and Abby Twitchell Platt. All rights reserved. See ../LICENSE.md.
 """Make an isolated build from an explicit list of public assets."""
 from pathlib import Path
 import subprocess, shutil, re
@@ -10,7 +11,7 @@ if out.exists():
 out.mkdir()
 (out/'.wheel-build').touch()
 rev=subprocess.check_output(['git','rev-parse','--short=10','HEAD'],cwd=root,text=True).strip()
-files='index.html letters.html synonyms.html assess.html self-assessment.html simplicity.html reflection-items.js reflection.js virtue-words.js content/wheel.js assessment-guide.md assessment-prompt.md'.split()
+files='LICENSE.md permissions.html index.html letters.html synonyms.html assess.html self-assessment.html simplicity.html reflection-items.js reflection.js virtue-words.js content/wheel.js assessment-guide.md assessment-prompt.md'.split()
 for fn in files+[str(f.relative_to(root)) for f in (root/'graphics').glob('*.svg')]:
  src=root/fn
  assert not src.is_symlink() and src.resolve().is_relative_to(root)

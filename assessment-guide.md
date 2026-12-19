@@ -439,4 +439,4 @@ Take in the whole drawing. Next, follow one position at a time around the Shame 
 - Tap a belief to highlight the slices you can explore next: its own slice, its two neighbors, and the one across the wheel.
 - Lock a belief to keep it in view while you compare. Try locking Abandoned and tapping Alone. Tap Show all slices to see the full wheel again.
 
-© 2026 Kip M. Twitchell and Abby Twitchell Platt. All rights reserved.
+© 2010–2026 Kip M. Twitchell and Abby Twitchell Platt. All rights reserved. [Permissions](https://kiptwitchell.github.io/VirtueWheel/permissions.html).

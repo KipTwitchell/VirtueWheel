@@ -6,6 +6,7 @@
 - [ ] Screenshots reviewed and expected changes explained
 - [ ] Checked links, tutorial progress and assessment compatibility
 - [ ] Checked editorial sources, privacy and conversion register where applicable
+- [ ] Verified copyright ownership/permissions and attribution for any added or imported content
 
 ## Rollback and dependencies
 

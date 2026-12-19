@@ -1,3 +1,4 @@
+// © 2010–2026 Kip M. Twitchell and Abby Twitchell Platt. All rights reserved. See ../LICENSE.md.
 const positions=[
  ['Loving','Caring','#ed192c','white'],['Gentle','Meek','#ef4023','black'],['Humble','Teachable','#f16c22','black'],['Patient','Peaceful','#f99b36','black'],['Hopeful','Optimistic','#f4ec19','black'],['Joyful','Cheerful','#aecf36','black'],['Virtuous','Principled','#229347','white'],['Bold','Courageous','#298e80','white'],['Confident','Faithful','#404da5','white'],['Diligent','Responsible','#422880','white'],['Honest','Realistic','#662267','white'],['Respectful','Reverent','#c54596','white']
 ];
