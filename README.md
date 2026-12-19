@@ -1,5 +1,7 @@
 # Virtue Wheel learning package
 
+[Development and release guide](docs/operations.md) · [Conversion register](docs/conversion.csv)
+
 ## Start here
 
 [Explore the Virtues](./index.html) · [Assess My Virtues](./assess.html) · [Use the Virtues](./self-assessment.html)

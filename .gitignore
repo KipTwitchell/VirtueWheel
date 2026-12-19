@@ -1,0 +1,4 @@
+dist/
+screenshots/
+.venv/
+__pycache__/
