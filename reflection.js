@@ -37,18 +37,95 @@ function clearAnswers(){
 }
 function entries(m,i){return groups[m][i].map((_,j)=>m+'-'+i+'-'+j).filter((_,j)=>core(m,j))}
 const answered=k=>data.answers[k]!=null
+// Reuse original item IDs so short and extended answers always agree.
+const starters=[2,0,0,4,0,2,0,0,0,0,0,0].map((j,i)=>'0-'+i+'-'+j)
+function question(k,title){
+ const [m,i,j]=k.split('-').map(Number)
+ const [label,q]=groups[m][i][j]
+ return `<fieldset><legend>${title||label}</legend><p id="q${k}">${q}</p><div class="scale">${labels.map((l,a)=>`<label><input aria-describedby="q${k}" type="radio" name="${k}" value="${a}" ${data.answers[k]===a?'checked':''}><span>${l}</span></label>`).join('')}</div></fieldset>`
+}
+function shortStart(){
+ const count=starters.filter(answered).length
+ const page=Math.floor(Math.max(0,starters.findIndex(k=>!answered(k)))/4)
+ return `<div class="panel"><h2>Start with 12 questions</h2>
+ <p>One example per virtue gives you a first look at your wheel. Then choose a pair to explore in three more questions.</p>
+ <div class="row">${btn(count===12?'View my short assessment':count?'Continue · '+count+' of 12 answered':'Begin the short assessment',count===12?'firstLook()':'quick('+page+')','primary')}
+ ${count?btn(count===12?'Review 12 answers':'See answers so far',count===12?'quick(0)':'firstLook()'):''}</div></div>`
+}
+function quick(page){
+ show(`<div class="tag">Short assessment · ${page*4+1}–${page*4+4} of 12</div>
+ <h1>My last 90 days</h1><p>When you had the opportunity, how often did you respond this way? Skip any item.</p>
+ ${starters.slice(page*4,page*4+4).map((k,j)=>question(k,names[page*4+j])).join('')}
+ <section class="row">${btn(page?'Back':'Overview',page?'quick('+(page-1)+')':'home()')}${btn(page===2?'See my wheel':'Next →',page===2?'firstLook()':'quick('+(page+1)+')','primary')}
+ ${page?btn('Overview','home()'):''}</section>`)
+}
+function leads(){
+ const options=[]
+ for(let i=0;i<6;i++){
+ const a=stat(0,i),b=stat(0,i+6)
+ if(!a.n||!b.n)continue
+ const gap=Math.abs(a.value-b.value),low=Math.min(a.value,b.value)
+ if(low<2||gap>=2)options.push({i:a.value<=b.value?i:i+6,low,gap})
+ }
+ return options.sort((a,b)=>a.low-b.low||b.gap-a.gap)
+}
+function firstLook(){
+ const options=leads()
+ results(0,options[0]?.i??Math.max(0,names.findIndex((_,i)=>stat(0,i).n>0)))
+}
+function suggestions(){
+ const all=leads(),best=all[0]
+ const shortlist=all.filter(x=>x.low===best.low&&x.gap===best.gap)
+ const rated=names.filter((_,i)=>stat(0,i).n).length
+ return `<section><h2>Where could I grow?</h2>
+ <p>${rated} of 12 virtues have ratings. A single answer describes one behavior. See whether it fits other situations.</p>
+ ${best?`<p>Start with ${shortlist.length===1?'this pair':'one of these equally matched possibilities'}. We look for practice below “Often” or a gap of at least two steps between complements. Lower averages come first, then wider gaps.</p>
+ ${shortlist.map(({i})=>{const o=opposite(i)
+ const describe=j=>{const s=stat(0,j);return names[j]+' · '+(s.n===1?labels[s.value]:s.value.toFixed(1)+' / 4')}
+ return `<button class="tile" onclick="deepen(${i})"><span><strong>${pair(i)}</strong><small>${describe(i)}<br>${describe(o)}<br>Explore together · 3 questions</small></span><b>→</b></button>`}).join('')}`:
+ `<p>${rated<12?'No clear starting pair yet. Only pairs with ratings on both sides are compared.':'No pair stands out for low frequency or a large gap. Choose a pair that matters in your life.'}</p>`}
+ <small>Tap any slice to choose another pair. All your available virtue answers contribute. Skips and uncertain answers are left out.</small></section>`
+}
+function deepen(i,side=-1){
+ const keys=side<0?entries(1,i%6):[...entries(2,side),...entries(3,side).slice(0,2)]
+ show(`<div class="tag">${side<0?'Using both virtues':'Optional reflection'} · ${keys.length} questions</div>
+ <h1>${side<0?pair(i):names[side]}</h1>
+ <p>${side<0?'Think of moments when both virtues mattered.':'Consider two behaviors and two thoughts. You can experience either without the other.'} How often did each occur in the last 90 days? You can skip any item.</p>
+ ${keys.map(k=>question(k)).join('')}
+ <section class="row">${btn('Back',side<0?'results(0,'+i+')':'pairSummary('+i+')')}
+ ${btn(side<0?'See this pair':'Reflect on my answers',side<0?'pairSummary('+i+')':'pairSummary('+i+','+side+')','primary')}</section>`)
+}
+function pairSummary(i,side=-1){
+ view=0
+ const o=opposite(i),p=i%6
+ const rated=entries(1,p).map((k,j)=>({j,x:data.answers[k]})).filter(a=>a.x<5).sort((a,b)=>a.x-b.x)
+ const lowest=rated[0]
+ const matches=opportunities().filter(x=>x.i%6===p)
+ show(`<div class="tag">My next step</div><h1>${pair(i)}</h1>
+ ${lowest?`<p>${rated.length>1&&lowest.x<rated.at(-1).x?'You described this practice less often than another in the pair.':'You rated this practice'} <b>${labels[lowest.x]}</b></p><blockquote>${groups[1][p][lowest.j][1]}</blockquote>
+ <p>Where could you practice this once in the coming week?</p>`:'<p>You can return to this pair when you have an example.</p>'}
+ <div class="row">${btn('Review pair','deepen('+i+')')}${btn('My wheel','results(0,'+i+')')}</div>
+ ${side>=0?`<section><h2>${beliefs[side][0]}</h2>
+ <p>${matches.some(x=>x.i===side)?'Your answers suggest this thought may be worth exploring.':'Your answers give limited support for this belief. Set it aside if it doesn’t fit.'}</p>
+ ${review(2,side)}${review(3,side)}${insight(side)}</section>`:''}
+ <section><h2>What might get in the way?</h2><p>Choose either side for four optional questions about behaviors and beliefs.</p>
+ ${[i,o].map(s=>btn(names[s]+' · '+beliefs[s][0],'deepen('+i+','+s+')')).join(' ')}
+ ${matches.length?btn('See growth opportunities','results(3,'+matches[0].i+')','primary'):''}</section>
+ ${btn('Assessment overview','home()')}`)
+}
 function home(){
  const started=Object.keys(data.answers).length
  show(`<h1>Assess My Virtues</h1><p>Think back over the last <b>90 days</b>. When you had the opportunity, how often did you respond this way?</p>
- <p>Begin anywhere. You can skip a statement, pause, or view your wheel after any section.</p>
+ ${shortStart()}
  ${started||data.history.length?btn('View my wheel','results()','primary'):btn('See an example wheel','demo()')}
+ <details><summary>Explore the full assessment by section</summary><p>Short assessment answers carry over. Choose any section and skip any item.</p>
  ${titles.map((t,m)=>{
  const keys=groups[m].flatMap((_,i)=>entries(m,i))
  const n=keys.filter(answered).length
  const start=Math.max(0,groups[m].findIndex((_,i)=>entries(m,i).some(k=>!answered(k))))
  return `<button class="tile" onclick="ask(${m},${start})"><span><strong>${t}</strong><small>${descriptions[m]}<br>${n} of ${keys.length} answered${m>=2?' · Optional':''}</small></span><b>${n===keys.length?'✓':'→'}</b></button>`
  }).join('')}
- <p class="muted">This reflection describes your own reports. It is not a validated test or a measure of your worth.</p>
+ </details><p class="muted">This reflection describes your own reports. It is not a validated test or a measure of your worth.</p>
  <section><b>${save?'Saved in this browser':'Private session'}</b><p>With saving off, leaving or reloading this page can erase answers. Anyone using this browser profile could then see them. Nothing goes to AI unless you paste it there.</p>
  <div class="row">${btn(save?'Turn off saving and erase stored data':'Save progress on this device','toggleSave()')}${started?btn('Clear current answers','clearAnswers()'):''}</div></section>`)
 }
@@ -59,10 +136,7 @@ function ask(m,i){
  <progress aria-label="Section position" value="${i+1}" max="${n}"></progress>
  <p>In the last 90 days, how often was this true when you had the opportunity?</p>
  <small>Leave any item blank to skip it. ${save?'Saved on this device.':'Keep this page open or enable saving from the overview.'}</small>
- ${questions.map(([title,q],j)=>{
- const k=m+'-'+i+'-'+j
- return `<fieldset><legend>${title}</legend><p id="q${j}">${q}</p><div class="scale">${labels.map((l,a)=>`<label><input aria-describedby="q${j}" type="radio" name="${k}" value="${a}" ${data.answers[k]===a?'checked':''}><span>${l}</span></label>`).join('')}</div></fieldset>`
- }).join('')}
+ ${questions.map((_,j)=>question(m+'-'+i+'-'+j)).join('')}
  <section class="row">${btn(i?'Back':'Overview',i?'ask('+m+','+(i-1)+')':'home()')}${btn(i===n-1?'See my wheel':'Next →',i===n-1?'results('+[0,0,1,2][m]+','+i+')':'ask('+m+','+(i+1)+')','primary')}
  ${i?btn('Overview','home()'):''}${i<n-1?btn('View my wheel','results('+[0,0,1,2][m]+','+i+')'):''}</section>
  <select aria-label="Jump to another group" onchange="ask(${m},+this.value)">${groups[m].map((_,j)=>`<option value="${j}" ${j===i?'selected':''}>${m===1?pair(j):m===3?beliefs[j][0]:names[j]}</option>`).join('')}</select>`)
@@ -138,7 +212,7 @@ function summary(m,i){
  return s.n?s.value.toFixed(1)+' / 4 · '+s.n+' of '+entries(m,i).length+' rated':'No ratings yet'
 }
 function review(m,i){
- return `<details><summary>${m===1?pair(i):titles[m]} · ${summary(m,i)}</summary>
+ return `<details><summary>${m===1?pair(i):m===0?names[i]:titles[m]} · ${summary(m,i)}</summary>
  ${groups[m][i].map(([t,q],j)=>`<p><b>${t} · ${labels[current()[m+'-'+i+'-'+j]]||'Skipped'}</b><br>${q}</p>`).join('')}
  ${example?'':btn('Review answers','ask('+m+','+i+')')}</details>`
 }
@@ -150,7 +224,7 @@ function insight(i){
  <p>When this thought arises, what happens to your ability to practice ${names[i]} and ${names[o]} together?</p>
  <div class="panel"><h3>Atoning belief</h3>“${b[2]}”<p><b>Try this once</b><br>${experiments[i]}</p><small>Afterward, write down what you did and how the other person responded, if anyone else was involved.</small></div>
  <div class="row">${view===3?[i,o].filter(j=>stat(0,j).n&&stat(0,j).value<4).map(j=>btn('Imagine more '+names[j],'imagine('+j+')')).join(''):btn('See this pair on my wheel','results(3,'+i+')')}</div>
- <div class="row" style="margin-top:10px">${btn('Explore '+beliefs[o][0]+' across the wheel','pick('+o+')')}
+ <div class="row" style="margin-top:10px">${btn('Explore '+beliefs[o][0]+' across the wheel',(document.querySelector('#reading')?'pick(':'results(2,')+o+')')}
  ${example?'':btn('Use the Virtues with this pair','prepare('+i+')','primary')}</div><div id="share"></div>`
 }
 function imagine(i){
@@ -170,7 +244,7 @@ function pick(i){
  document.querySelector('#chart').innerHTML=wheel()
  el.innerHTML=`<h2>${t}</h2><b>${view===3?names[i]+' · ':''}${summary(m,i)}</b>
  ${!example&&previous>=0?`<p>Earlier wheel · ${stat(m,i,data.history[previous].answers).value?.toFixed(1)??'No rating'} / 4</p>`:''}
- ${view===0?`<p>${names[o]} is the complement. Together, the pair has its own set of questions.</p>`:view===1?`<p>These are two possible responses on the ${names[i]} slice. Review each separately below.</p>`:insight(i)}
+ ${view===0?`<p>${names[o]} is the complement. Together, the pair has its own set of questions.</p>${example?'':btn('Explore '+pair(i),'deepen('+i+')','primary')} `:view===1?`<p>These are two possible responses on the ${names[i]} slice. Review each separately below.</p>`:insight(i)}
  ${view<2?btn('Explore this belief · '+beliefs[i][0],'results(2,'+i+')'):''}
  ${review(m,i)}${view!==0&&view!==3?review(0,i):''}${review(1,i%6)}${review(0,o)}
  ${view>=2?review(2,i)+review(2,o):''}${view===3?review(3,i):''}`
@@ -190,7 +264,8 @@ function results(v=0,i){
  ${v===3?`<p>${opts.length?'Select a belief to explore a possible connection. More overlapping signals appear first.':'No frequent belief pattern yet. Explore any slice or add Shame Schema responses.'}</p><div class="row opps">${opts.map(x=>btn(beliefs[x.i][0],'pick('+x.i+')')).join('')}</div>`:''}
  <div id="chart" class="grow"></div><div id="hypothesis" role="status"></div>
  <small>Tap a slice. Longer ${['colored','charcoal','white','colored'][v]} areas mean more frequent ${['practice','vice behaviors','belief patterns','practice'][v]}. A dash means no rating. ${!example&&previous>=0?'Dashed arcs show your earlier wheel.':''}</small>
- <div id="reading" aria-live="polite"></div>
+ ${v===0&&!example?suggestions():''}
+ <div id="reading"  aria-live="polite"></div>
  <details><summary>How to read this wheel</summary>
  <p>Never counts as 0, Sometimes 1, Often 2, Almost always 3 and Always 4. Each slice averages available ratings. Skips, uncertain answers and the optional atoning thought are excluded. Small samples and differing opportunities can change the shape.</p>
  <p>Growth suggestions require at least two ratings averaging Often or higher, including a frequent belief or interpretation. Additional signals include a virtue below Often with at least three ratings, a gap of one point between two such sufficiently rated virtues, a pair below Often with two ratings, and each frequently reported vice behavior on either side. Ties use belief frequency.</p>
