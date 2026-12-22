@@ -60,3 +60,7 @@ For a regression freeze promotion. Branch from main, revert the faulty release m
 ## Hosting handoff
 
 For automated previews connect only this repository to Cloudflare Pages. Disable automatic production publishing there, allow previews for develop and feature branches, set build command python3 scripts/stage.py and output dist. Test preview access controls on the preview URL and branch aliases before inviting reviewers. Map test.virtuewheel.com only to the tested develop alias after verifying DNS ownership and access controls. Confirm no apex or WordPress DNS changes. Keep the snapshot until the replacement works. Do not put credentials in the repo.
+
+## Harmony discovery laboratory (experimental)
+
+`harmony-lab.html` is a direct-route exploratory feature, not a released study or a transfer of a private prototype. It uses twelve independently selected public Gospel reference groups, no manuscript text or private chart data. Explore event selection, narrative ordering, coverage and comparison on desktop and mobile; record emerging content requirements in the private editorial project. The illustrative order and related-passage groupings are not author-approved chronology. Rollback: omit the isolated feature from develop or revert its PR; no existing routes, stored data or production changes are required. The test snapshot must be refreshed separately before device review.
