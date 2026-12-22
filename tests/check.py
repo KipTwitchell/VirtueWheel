@@ -56,6 +56,23 @@ with sync_playwright() as p:
   assert t.evaluate('positions.length===12 && vices.length===12 && beliefs.length===12 && wordBlocks.length===12')
   wheel_data=t.evaluate('[positions,vices,beliefs,virtueNames]')
   capture(t,f'home-{w}')
+  t.get_by_role('link',name='Articles and studies',exact=True).click()
+  assert t.locator('h1').inner_text()=='Articles and studies'
+  assert t.locator('h2').all_text_contents()==['Browse by topic','Browse by date']
+  title='Chronological Order of Writing of the Gospels and Their Audiences'
+  assert t.get_by_role('link',name=title,exact=True).count()==4
+  assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  t.screenshot(path=out/f'articles-{w}.png',animations='disabled',full_page=True)
+  t.get_by_role('link',name=title,exact=True).first.click()
+  assert t.locator('h1').inner_text()==title
+  assert t.locator('h2').all_text_contents()==['Mark','Matthew','Luke','John','Purposes','Perspectives']
+  assert t.locator('blockquote').count()==3 and t.locator('ol li').count()==4
+  assert t.locator('a[href^="https://"]').count()==14 and notice in t.locator('footer').inner_text()
+  assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  t.screenshot(path=out/f'gospel-writing-order-{w}.png',animations='disabled',full_page=True)
+  t.get_by_role('link',name='Articles and studies',exact=True).click()
+  t.get_by_role('link',name='Virtue Wheel',exact=True).click()
+  assert t.evaluate('virtueNames')==names
   buttons=t.locator('#tutorialLevels button')
   assert buttons.nth(1).is_disabled()
   for level in range(3):

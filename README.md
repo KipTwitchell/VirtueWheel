@@ -4,7 +4,7 @@
 
 ## Start here
 
-[Explore the Virtues](./index.html) · [Assess My Virtues](./assess.html) · [Use the Virtues](./self-assessment.html)
+[Explore the Virtues](./index.html) · [Assess My Virtues](./assess.html) · [Use the Virtues](./self-assessment.html) · [Articles and studies](./articles.html)
 
 The assessment is an exploratory 90-day reflection. Its optional local snapshots stay in the current browser. The page explains the scoring and exclusions under “How to read this wheel.” To try a fictional set of answers, select “See an example wheel” before starting.
 
