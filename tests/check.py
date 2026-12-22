@@ -100,6 +100,10 @@ with sync_playwright() as p:
   t.goto(base+'harmony-lab.html')
   assert t.locator('#count').inner_text().startswith('12 of 12')
   assert t.locator('#detail h2').inner_text()=='Baptism of Jesus'
+  t.get_by_role('button',name='Next →',exact=True).click()
+  assert t.locator('#detail h2').inner_text()=='Wedding at Cana'
+  t.get_by_role('button',name='← Previous',exact=True).click()
+  assert t.locator('#detail h2').inner_text()=='Baptism of Jesus'
   t.locator('#compare').click()
   assert t.locator('.matrix button').count()==12
   t.locator('#coverage').select_option('four')
