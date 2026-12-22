@@ -97,6 +97,20 @@ with sync_playwright() as p:
   t.evaluate("chooseLayerItem('schema',0,false)")
   assert t.evaluate("Array.from({length:12},(_,index)=>!guideDimmed({layer:'vice',index}))")==[i in [0,1,6,11] for i in range(12)]
   capture(t,f'schema-{w}')
+  t.goto(base+'harmony-lab.html')
+  assert t.locator('#count').inner_text().startswith('12 of 12')
+  assert t.locator('#detail h2').inner_text()=='Baptism of Jesus'
+  t.locator('#compare').click()
+  assert t.locator('.matrix button').count()==12
+  t.locator('#coverage').select_option('four')
+  assert t.locator('.matrix button').count()==6
+  t.locator('#coverage').select_option('all')
+  t.locator('#order').select_option('john')
+  assert t.locator('.matrix button').first.inner_text()=='Baptism of Jesus'
+  t.locator('#search').fill('temple')
+  assert t.locator('#detail h2').inner_text()=='Cleansing of the temple'
+  assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  t.screenshot(path=out/f'harmony-lab-{w}.png',animations='disabled',full_page=True)
   t.goto(base+'letters.html#diligence')
   assert 'Glen' in t.locator('body').inner_text()
   t.goto(base+'synonyms.html#diligence')
