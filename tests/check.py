@@ -97,6 +97,31 @@ with sync_playwright() as p:
   t.evaluate("chooseLayerItem('schema',0,false)")
   assert t.evaluate("Array.from({length:12},(_,index)=>!guideDimmed({layer:'vice',index}))")==[i in [0,1,6,11] for i in range(12)]
   capture(t,f'schema-{w}')
+  t.goto(base+'harmony-lab.html')
+  assert t.locator('#count').inner_text().startswith('12 of 12')
+  assert t.locator('.ribbon-chart path.ribbon').count()==4
+  assert t.locator('.ribbon-chart .event-hit').count()==12
+  t.locator('.ribbon-legend button').nth(3).click()
+  assert t.locator('.ribbon-chart .ribbon-muted').count()==3
+  t.locator('.ribbon-legend button').nth(3).click()
+  assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  t.screenshot(path=out/f'harmony-ribbons-{w}.png',animations='disabled',full_page=True)
+  assert t.locator('#detail h2').inner_text()=='Baptism of Jesus'
+  t.get_by_role('button',name='Next →',exact=True).click()
+  assert t.locator('#detail h2').inner_text()=='Wedding at Cana'
+  t.get_by_role('button',name='← Previous',exact=True).click()
+  assert t.locator('#detail h2').inner_text()=='Baptism of Jesus'
+  t.locator('#compare').click()
+  assert t.locator('.matrix button').count()==12
+  t.locator('#coverage').select_option('four')
+  assert t.locator('.matrix button').count()==6
+  t.locator('#coverage').select_option('all')
+  t.locator('#order').select_option('john')
+  assert t.locator('.matrix button').first.inner_text()=='Baptism of Jesus'
+  t.locator('#search').fill('temple')
+  assert t.locator('#detail h2').inner_text()=='Cleansing of the temple'
+  assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  t.screenshot(path=out/f'harmony-lab-{w}.png',animations='disabled',full_page=True)
   t.goto(base+'letters.html#diligence')
   assert 'Glen' in t.locator('body').inner_text()
   t.goto(base+'synonyms.html#diligence')
