@@ -99,6 +99,13 @@ with sync_playwright() as p:
   capture(t,f'schema-{w}')
   t.goto(base+'harmony-lab.html')
   assert t.locator('#count').inner_text().startswith('12 of 12')
+  assert t.locator('.ribbon-chart path.ribbon').count()==4
+  assert t.locator('.ribbon-chart .event-hit').count()==12
+  t.locator('.ribbon-legend button').nth(3).click()
+  assert t.locator('.ribbon-chart .ribbon-muted').count()==3
+  t.locator('.ribbon-legend button').nth(3).click()
+  assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  t.screenshot(path=out/f'harmony-ribbons-{w}.png',animations='disabled',full_page=True)
   assert t.locator('#detail h2').inner_text()=='Baptism of Jesus'
   t.get_by_role('button',name='Next →',exact=True).click()
   assert t.locator('#detail h2').inner_text()=='Wedding at Cana'
